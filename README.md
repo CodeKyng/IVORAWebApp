@@ -1,6 +1,6 @@
 # IVORA Web App
 
-Vite + React + TypeScript + shadcn/ui starter.
+Vite + React + TypeScript + Tailwind CSS v4 + shadcn/ui
 
 ## Getting Started
 
@@ -9,13 +9,11 @@ npm install
 npm run dev
 ```
 
-## Add components
+## Components
 
-```bash
-npx shadcn@latest add [component]
-```
+- **Syntra Hero** (`src/components/ui/syntra-hero.tsx`) – full animated hero with interactive core visual, stage cards, and navbar.
 
-Example:
+## Add more shadcn components
 
 ```bash
 npx shadcn@latest add card dialog input
@@ -28,3 +26,5 @@ npx shadcn@latest add card dialog input
 - TypeScript
 - Tailwind CSS v4
 - shadcn/ui
+- motion (Framer Motion)
+- lucide-react
