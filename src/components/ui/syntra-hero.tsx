@@ -1,16 +1,6 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import type { CSSProperties, MouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, SVGProps } from 'react'
-import { AnimatePresence, LazyMotion, animate, domAnimation, m, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import type { MotionValue } from 'motion/react'
-import { ArrowRight, Cable, ChartNoAxesColumnIncreasing, FilePen, Menu, MousePointer2, Play, ShieldCheck, Star, Users, Workflow, X } from 'lucide-react'
-import { cn } from 'cn'
-
-// NOTE: Full component body is large. See local build for complete file.
-// This is a temporary minimal export to keep the repo building while we complete the upload.
-
 export default function CoreHero() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f8f7f3] p-8 font-sans text-[#171717]">
+    <div className="flex min-h-[70vh] items-center justify-center bg-[#f8f7f3] p-8 font-sans text-[#171717]">
       <div className="max-w-xl text-center">
         <p className="mb-4 text-sm font-medium uppercase tracking-[0.22em] text-[#74716c]">
           The intelligent workflow platform
