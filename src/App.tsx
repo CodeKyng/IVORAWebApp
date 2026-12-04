@@ -3,6 +3,8 @@ import InkOrbitFeatures from "@/components/ui/ink-orbit-features"
 import Hero from "@/components/hero"
 import { Slider } from "./components/ui/Slider"
 import { FaqAccordion } from "@/components/faq";
+import { PAYMENT_FREQUENCIES, PRICING_TIERS, PricingSection } from "@/components/ui/pricing-section"
+import { WordmarkFooter } from "@/components/ui/wordmark-footer"
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false)
@@ -41,46 +43,60 @@ export default function App() {
   
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen w-full overflow-x-hidden">
       <Hero darkMode={darkMode} onToggleDarkMode={() => setDarkMode((current) => !current)} />
       <InkOrbitFeatures theme={darkMode ? "dark" : "light"} brand="IVORA" />
-      <Slider gap={24} reverse className="w-full h-full bg-white">
+      <Slider gap={24} reverse className="w-full overflow-hidden bg-white py-3 sm:py-5">
       <img
         src="https://motion-primitives.com/apple_music_logo.svg"
         alt="Apple Music logo"
-        className="h-[120px] w-auto"
+        className="h-16 w-auto sm:h-20 md:h-[120px]"
       />
       <img
         src="https://motion-primitives.com/chrome_logo.svg"
         alt="Chrome logo"
-        className="h-[120px] w-auto"
+        className="h-16 w-auto sm:h-20 md:h-[120px]"
       />
       <img
         src="https://motion-primitives.com/strava_logo.svg"
         alt="Strava logo"
-        className="h-[120px] w-auto"
+        className="h-16 w-auto sm:h-20 md:h-[120px]"
       />
       <img
         src="https://motion-primitives.com/nintendo_logo.svg"
         alt="Nintendo logo"
-        className="h-[120px] w-auto"
+        className="h-16 w-auto sm:h-20 md:h-[120px]"
       />
       <img
         src="https://motion-primitives.com/jquery_logo.svg"
         alt="Jquery logo"
-        className="h-[120px] w-auto"
+        className="h-16 w-auto sm:h-20 md:h-[120px]"
       />
       <img
         src="https://motion-primitives.com/prada_logo.svg"
         alt="Prada logo"
-        className="h-[120px] w-auto"
+        className="h-16 w-auto sm:h-20 md:h-[120px]"
       />
     </Slider>
+    <PricingSection title="Plans that grow with you" subtitle="Straightforward options for every stage of your business." frequencies={PAYMENT_FREQUENCIES} tiers={PRICING_TIERS} />
     <FaqAccordion
       data={defaultData}
       className="w-full"
       darkMode={darkMode}
       timestamp="Updated daily at 12:00 PM"
+    />
+    <WordmarkFooter
+      name="IVORA"
+      legalName="IVORA"
+      year={new Date().getFullYear()}
+      description="Thoughtful tools and experiences, designed to help your business move forward."
+      email="hello@ivora.com"
+      status="Here to help"
+      columns={[
+        { title: "Explore", links: [{ label: "Features", href: "#features" }, { label: "Pricing", href: "#pricing" }, { label: "FAQs", href: "#faq" }] },
+        { title: "Company", links: [{ label: "Contact", href: "mailto:hello@ivora.com" }] },
+        { title: "Legal", links: [{ label: "Privacy", href: "#privacy" }, { label: "Terms", href: "#terms" }] },
+      ]}
     />
     </div>
   )

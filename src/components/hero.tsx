@@ -1,3 +1,4 @@
+import { Moon, Sun } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
 
 /**
@@ -126,7 +127,7 @@ export default function Hero({ darkMode, onToggleDarkMode }: { darkMode: boolean
           </ul>
           <div className="nav-right">
             <button type="button" className="theme-toggle" onClick={onToggleDarkMode} aria-pressed={darkMode}>
-              {darkMode ? "Light mode" : "Dark mode"}
+              {darkMode ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
             <a className="login" href="#">Log in</a>
             <a className="pill dark" href="#">Get Started <ArrowIcon /></a>
