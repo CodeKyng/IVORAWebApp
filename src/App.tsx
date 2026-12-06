@@ -1,13 +1,31 @@
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import InkOrbitFeatures from "@/components/ui/ink-orbit-features"
 import Hero from "@/components/hero"
 import { Slider } from "./components/ui/Slider"
-import { FaqAccordion } from "@/components/faq";
+import { FaqAccordion } from "@/components/faq"
 import { PAYMENT_FREQUENCIES, PRICING_TIERS, PricingSection } from "@/components/ui/pricing-section"
 import { WordmarkFooter } from "@/components/ui/wordmark-footer"
+import { toggleThemeWithDiagonal } from "@/lib/theme-transition"
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false)
+  const [transitioning, setTransitioning] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode)
+    document.documentElement.dataset.theme = darkMode ? "dark" : "light"
+  }, [darkMode])
+
+  const handleToggleDarkMode = useCallback(async () => {
+    if (transitioning) return
+    setTransitioning(true)
+    try {
+      const next = await toggleThemeWithDiagonal(darkMode)
+      setDarkMode(next)
+    } finally {
+      setTimeout(() => setTransitioning(false), 50)
+    }
+  }, [darkMode, transitioning])
 
   const defaultData = [
     {
@@ -39,65 +57,86 @@ export default function App() {
       id: 5,
       question: "What if I click the wrong button?",
     },
-  ];
-  
+  ]
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden">
-      <Hero darkMode={darkMode} onToggleDarkMode={() => setDarkMode((current) => !current)} />
+    <div className="min-h-screen w-full min-w-0 overflow-x-hidden">
+      <Hero darkMode={darkMode} onToggleDarkMode={handleToggleDarkMode} />
       <InkOrbitFeatures theme={darkMode ? "dark" : "light"} brand="IVORA" />
-      <Slider gap={24} reverse className="w-full overflow-hidden bg-white py-3 sm:py-5">
-      <img
-        src="https://motion-primitives.com/apple_music_logo.svg"
-        alt="Apple Music logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
+      <Slider
+        gap={24}
+        reverse
+        className="w-full overflow-hidden bg-background py-3 sm:py-4 md:py-5"
+      >
+        <img
+          src="https://motion-primitives.com/apple_music_logo.svg"
+          alt="Apple Music logo"
+          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
+        />
+        <img
+          src="https://motion-primitives.com/chrome_logo.svg"
+          alt="Chrome logo"
+          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
+        />
+        <img
+          src="https://motion-primitives.com/strava_logo.svg"
+          alt="Strava logo"
+          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
+        />
+        <img
+          src="https://motion-primitives.com/nintendo_logo.svg"
+          alt="Nintendo logo"
+          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
+        />
+        <img
+          src="https://motion-primitives.com/jquery_logo.svg"
+          alt="Jquery logo"
+          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
+        />
+        <img
+          src="https://motion-primitives.com/prada_logo.svg"
+          alt="Prada logo"
+          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
+        />
+      </Slider>
+      <PricingSection
+        title="Plans that grow with you"
+        subtitle="Straightforward options for every stage of your business."
+        frequencies={PAYMENT_FREQUENCIES}
+        tiers={PRICING_TIERS}
       />
-      <img
-        src="https://motion-primitives.com/chrome_logo.svg"
-        alt="Chrome logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
+      <FaqAccordion
+        data={defaultData}
+        className="w-full"
+        darkMode={darkMode}
+        timestamp="Updated daily at 12:00 PM"
       />
-      <img
-        src="https://motion-primitives.com/strava_logo.svg"
-        alt="Strava logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
+      <WordmarkFooter
+        name="IVORA"
+        legalName="IVORA"
+        year={new Date().getFullYear()}
+        description="Thoughtful tools and experiences, designed to help your business move forward."
+        email="hello@ivora.com"
+        status="Here to help"
+        columns={[
+          {
+            title: "Explore",
+            links: [
+              { label: "Features", href: "#features" },
+              { label: "Pricing", href: "#pricing" },
+              { label: "FAQs", href: "#faq" },
+            ],
+          },
+          { title: "Company", links: [{ label: "Contact", href: "mailto:hello@ivora.com" }] },
+          {
+            title: "Legal",
+            links: [
+              { label: "Privacy", href: "#privacy" },
+              { label: "Terms", href: "#terms" },
+            ],
+          },
+        ]}
       />
-      <img
-        src="https://motion-primitives.com/nintendo_logo.svg"
-        alt="Nintendo logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-      <img
-        src="https://motion-primitives.com/jquery_logo.svg"
-        alt="Jquery logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-      <img
-        src="https://motion-primitives.com/prada_logo.svg"
-        alt="Prada logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-    </Slider>
-    <PricingSection title="Plans that grow with you" subtitle="Straightforward options for every stage of your business." frequencies={PAYMENT_FREQUENCIES} tiers={PRICING_TIERS} />
-    <FaqAccordion
-      data={defaultData}
-      className="w-full"
-      darkMode={darkMode}
-      timestamp="Updated daily at 12:00 PM"
-    />
-    <WordmarkFooter
-      name="IVORA"
-      legalName="IVORA"
-      year={new Date().getFullYear()}
-      description="Thoughtful tools and experiences, designed to help your business move forward."
-      email="hello@ivora.com"
-      status="Here to help"
-      columns={[
-        { title: "Explore", links: [{ label: "Features", href: "#features" }, { label: "Pricing", href: "#pricing" }, { label: "FAQs", href: "#faq" }] },
-        { title: "Company", links: [{ label: "Contact", href: "mailto:hello@ivora.com" }] },
-        { title: "Legal", links: [{ label: "Privacy", href: "#privacy" }, { label: "Terms", href: "#terms" }] },
-      ]}
-    />
     </div>
   )
 }
