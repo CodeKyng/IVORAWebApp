@@ -34,7 +34,7 @@ export function FaqAccordion({
   const id = React.useId();
 
   return (
-    <section className={cn("ivora-faq", className)} data-theme={darkMode ? "dark" : "light"} aria-label="Frequently asked questions">
+    <section id="faq" className={cn("ivora-faq", className)} data-theme={darkMode ? "dark" : "light"} aria-label="Frequently asked questions">
       <style>{FAQ_CSS}</style>
       <div className="ivora-faq-inner">
         <h2 className="ivora-faq-title">Frequently asked questions</h2>
@@ -108,5 +108,12 @@ const FAQ_CSS = `
 .ivora-faq-content.is-open{grid-template-rows:1fr;opacity:1}
 .ivora-faq-answer-bubble{max-width:92%}
 .ivora-faq-answer{width:fit-content;max-width:100%;border:1px solid color-mix(in srgb,var(--faq-accent) 18%,var(--faq-line));border-radius:16px 16px 16px 5px;background:color-mix(in srgb,var(--faq-accent) 9%,var(--faq-panel));color:var(--faq-ink);padding:10px 13px;font-size:14px;line-height:1.5}
+@media(max-width:560px){
+  .ivora-faq{padding:clamp(16px,4vw,28px) 12px}
+  .ivora-faq-inner{padding:14px;border-radius:18px}
+  .ivora-faq-title{font-size:clamp(22px,7vw,28px)}
+  .ivora-faq-question,.ivora-faq-answer{font-size:13px;padding:9px 11px}
+  .ivora-faq-question-bubble,.ivora-faq-answer-bubble{max-width:100%}
+}
 @media(prefers-reduced-motion:reduce){.ivora-faq-item,.ivora-faq-symbol,.ivora-faq-content{transition:none}}
 `;
