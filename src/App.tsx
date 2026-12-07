@@ -7,6 +7,30 @@ import { PAYMENT_FREQUENCIES, PRICING_TIERS, PricingSection } from "@/components
 import { WordmarkFooter } from "@/components/ui/wordmark-footer"
 import { toggleThemeWithDiagonal } from "@/lib/theme-transition"
 
+/** Tools teams commonly wire into workflow automations */
+const INTEGRATION_LOGOS = [
+  { name: "Slack", slug: "slack", color: "4A154B" },
+  { name: "Notion", slug: "notion", color: "000000" },
+  { name: "Google Sheets", slug: "googlesheets", color: "34A853" },
+  { name: "Gmail", slug: "gmail", color: "EA4335" },
+  { name: "Airtable", slug: "airtable", color: "18BFFF" },
+  { name: "HubSpot", slug: "hubspot", color: "FF7A59" },
+  { name: "Salesforce", slug: "salesforce", color: "00A1E0" },
+  { name: "Zapier", slug: "zapier", color: "FF4A00" },
+  { name: "Make", slug: "make", color: "6D00CC" },
+  { name: "n8n", slug: "n8n", color: "EA4B71" },
+  { name: "Trello", slug: "trello", color: "0052CC" },
+  { name: "Asana", slug: "asana", color: "F06A6A" },
+  { name: "Stripe", slug: "stripe", color: "635BFF" },
+  { name: "Shopify", slug: "shopify", color: "7AB55C" },
+  { name: "GitHub", slug: "github", color: "181717" },
+  { name: "Jira", slug: "jira", color: "0052CC" },
+  { name: "Discord", slug: "discord", color: "5865F2" },
+  { name: "Microsoft Teams", slug: "microsoftteams", color: "6264A7" },
+  { name: "Dropbox", slug: "dropbox", color: "0061FF" },
+  { name: "OpenAI", slug: "openai", color: "412991" },
+] as const
+
 export default function App() {
   const [darkMode, setDarkMode] = useState(false)
   const [transitioning, setTransitioning] = useState(false)
@@ -66,42 +90,41 @@ export default function App() {
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden">
       <Hero darkMode={darkMode} onToggleDarkMode={handleToggleDarkMode} />
       <InkOrbitFeatures theme={darkMode ? "dark" : "light"} brand="IVORA" />
-      <Slider
-        gap={24}
-        reverse
-        className="w-full overflow-hidden bg-background py-3 sm:py-4 md:py-5"
+      <section
+        aria-label="Integrations"
+        className="w-full border-y border-border/60 bg-background"
       >
-        <img
-          src="https://motion-primitives.com/apple_music_logo.svg"
-          alt="Apple Music logo"
-          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
-        />
-        <img
-          src="https://motion-primitives.com/chrome_logo.svg"
-          alt="Chrome logo"
-          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
-        />
-        <img
-          src="https://motion-primitives.com/strava_logo.svg"
-          alt="Strava logo"
-          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
-        />
-        <img
-          src="https://motion-primitives.com/nintendo_logo.svg"
-          alt="Nintendo logo"
-          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
-        />
-        <img
-          src="https://motion-primitives.com/jquery_logo.svg"
-          alt="Jquery logo"
-          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
-        />
-        <img
-          src="https://motion-primitives.com/prada_logo.svg"
-          alt="Prada logo"
-          className="h-10 w-auto sm:h-14 md:h-20 lg:h-[120px]"
-        />
-      </Slider>
+        <p className="px-4 pt-6 text-center text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground sm:pt-8 sm:text-sm">
+          Connects with the tools your team already uses
+        </p>
+        <Slider
+          gap={40}
+          duration={40}
+          reverse
+          className="w-full overflow-hidden py-6 sm:py-8 md:py-10"
+        >
+          {INTEGRATION_LOGOS.map((logo) => (
+            <div
+              key={logo.slug}
+              className="flex h-12 shrink-0 items-center justify-center gap-2.5 sm:h-14 md:h-16"
+              title={logo.name}
+            >
+              <img
+                src={`https://cdn.simpleicons.org/${logo.slug}/${logo.color}`}
+                alt={`${logo.name} logo`}
+                width={40}
+                height={40}
+                loading="lazy"
+                decoding="async"
+                className="h-8 w-8 object-contain opacity-80 transition-opacity hover:opacity-100 sm:h-9 sm:w-9 md:h-10 md:w-10 dark:opacity-90 dark:brightness-110"
+              />
+              <span className="hidden text-sm font-medium tracking-tight text-muted-foreground sm:inline">
+                {logo.name}
+              </span>
+            </div>
+          ))}
+        </Slider>
+      </section>
       <PricingSection
         title="Plans that grow with you"
         subtitle="Straightforward options for every stage of your business."
