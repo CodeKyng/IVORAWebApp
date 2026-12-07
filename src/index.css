@@ -147,28 +147,52 @@
   }
 }
 
-/* Diagonal theme wipe (View Transitions API) */
+/* Diagonal theme wipe (View Transitions API)
+   The new root snapshot is revealed by a 45° diagonal clip that
+   sweeps from the top-left corner (to-dark) or bottom-right (to-light). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-old(root) { z-index: 1; }
-::view-transition-new(root) { z-index: 9999; }
+
+/* Keep the outgoing frame under the incoming wipe */
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Light → Dark: diagonal expands from top-left */
 html[data-theme-transition="to-dark"]::view-transition-new(root) {
-  animation: theme-diagonal-wipe 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: theme-diagonal-to-dark 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Dark → Light: diagonal expands from bottom-right */
 html[data-theme-transition="to-light"]::view-transition-new(root) {
-  animation: theme-diagonal-wipe-reverse 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: theme-diagonal-to-light 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes theme-diagonal-wipe {
-  from { clip-path: polygon(0 0, 0 0, 0 100%); }
-  to { clip-path: polygon(0 0, 120% 0, 120% 100%, 0 100%); }
+
+@keyframes theme-diagonal-to-dark {
+  from {
+    clip-path: polygon(0 0, 0 0, 0 0);
+  }
+  to {
+    /* Triangle grows past the viewport so the whole page is covered */
+    clip-path: polygon(0 0, 200% 0, 0 200%);
+  }
 }
-@keyframes theme-diagonal-wipe-reverse {
-  from { clip-path: polygon(100% 100%, 100% 100%, 100% 0); }
-  to { clip-path: polygon(100% 100%, -20% 100%, -20% 0, 100% 0); }
+
+@keyframes theme-diagonal-to-light {
+  from {
+    clip-path: polygon(100% 100%, 100% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(100% 100%, -100% 100%, 100% -100%);
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
