@@ -41,6 +41,7 @@ export function PricingSection({ title, subtitle, tiers, frequencies }: PricingS
         <div
           className="mx-auto flex w-full max-w-full flex-wrap justify-center gap-1 rounded-full bg-muted p-1 sm:w-fit"
           aria-label="Billing frequency"
+          role="group"
         >
           {frequencies.map((frequency) => (
             <button
@@ -49,15 +50,20 @@ export function PricingSection({ title, subtitle, tiers, frequencies }: PricingS
               aria-pressed={selectedFrequency === frequency}
               onClick={() => setSelectedFrequency(frequency)}
               className={cn(
-                "min-h-10 flex-1 rounded-full px-3 py-2 text-sm font-medium capitalize transition-colors sm:flex-none sm:px-5",
+                "inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-full",
+                "px-3 py-2 text-sm font-medium capitalize leading-tight",
+                "transition-colors sm:flex-none sm:min-w-[7.5rem] sm:px-5",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 selectedFrequency === frequency
-                  ? "bg-background shadow-sm"
-                  : "text-muted-foreground"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {frequency}
+              <span className="whitespace-nowrap">{frequency}</span>
               {frequency === "yearly" && (
-                <span className="ml-1.5 text-[11px] text-primary sm:ml-2 sm:text-xs">Save 20%</span>
+                <span className="whitespace-nowrap text-[11px] font-semibold text-primary sm:text-xs">
+                  Save 20%
+                </span>
               )}
             </button>
           ))}
@@ -71,7 +77,7 @@ export function PricingSection({ title, subtitle, tiers, frequencies }: PricingS
             <article
               key={tier.name}
               className={cn(
-                "relative flex flex-col gap-5 overflow-hidden rounded-2xl border p-5 shadow-sm sm:gap-7 sm:p-6",
+                "relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-2xl border p-5 shadow-sm sm:gap-7 sm:p-6",
                 tier.highlighted
                   ? "border-primary bg-primary text-primary-foreground"
                   : "bg-card",
@@ -83,7 +89,7 @@ export function PricingSection({ title, subtitle, tiers, frequencies }: PricingS
                   Popular
                 </span>
               )}
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-lg font-semibold sm:text-xl">{tier.name}</h3>
                 <p
                   className={cn(
@@ -94,7 +100,7 @@ export function PricingSection({ title, subtitle, tiers, frequencies }: PricingS
                   {tier.description}
                 </p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-3xl font-semibold sm:text-4xl">
                   {typeof price === "number" ? `$${price}` : price ?? "Contact us"}
                 </p>
@@ -117,9 +123,13 @@ export function PricingSection({ title, subtitle, tiers, frequencies }: PricingS
                   </li>
                 ))}
               </ul>
-              <Button className="w-full min-h-11" variant={tier.highlighted ? "secondary" : "default"}>
-                {tier.cta}
-                <ArrowRight className="ml-2 h-4 w-4" />
+              <Button
+                size="lg"
+                className="mt-auto w-full min-w-0 justify-center gap-2 px-3"
+                variant={tier.highlighted ? "secondary" : "default"}
+              >
+                <span className="min-w-0 truncate">{tier.cta}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Button>
             </article>
           )
