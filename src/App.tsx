@@ -9,27 +9,31 @@ import { toggleThemeWithDiagonal } from "@/lib/theme-transition"
 
 /** Tools teams commonly wire into workflow automations */
 const INTEGRATION_LOGOS = [
-  { name: "Slack", slug: "slack", color: "4A154B" },
-  { name: "Notion", slug: "notion", color: "000000" },
-  { name: "Google Sheets", slug: "googlesheets", color: "34A853" },
-  { name: "Gmail", slug: "gmail", color: "EA4335" },
-  { name: "Airtable", slug: "airtable", color: "18BFFF" },
-  { name: "HubSpot", slug: "hubspot", color: "FF7A59" },
-  { name: "Salesforce", slug: "salesforce", color: "00A1E0" },
-  { name: "Zapier", slug: "zapier", color: "FF4A00" },
-  { name: "Make", slug: "make", color: "6D00CC" },
-  { name: "n8n", slug: "n8n", color: "EA4B71" },
-  { name: "Trello", slug: "trello", color: "0052CC" },
-  { name: "Asana", slug: "asana", color: "F06A6A" },
-  { name: "Stripe", slug: "stripe", color: "635BFF" },
-  { name: "Shopify", slug: "shopify", color: "7AB55C" },
-  { name: "GitHub", slug: "github", color: "181717" },
-  { name: "Jira", slug: "jira", color: "0052CC" },
-  { name: "Discord", slug: "discord", color: "5865F2" },
-  { name: "Microsoft Teams", slug: "microsoftteams", color: "6264A7" },
-  { name: "Dropbox", slug: "dropbox", color: "0061FF" },
-  { name: "OpenAI", slug: "openai", color: "412991" },
+  { name: "Slack", slug: "slack" },
+  { name: "Notion", slug: "notion" },
+  { name: "Google Sheets", slug: "googlesheets" },
+  { name: "Gmail", slug: "gmail" },
+  { name: "Airtable", slug: "airtable" },
+  { name: "HubSpot", slug: "hubspot" },
+  { name: "Salesforce", slug: "salesforce" },
+  { name: "Zapier", slug: "zapier" },
+  { name: "Make", slug: "make" },
+  { name: "n8n", slug: "n8n" },
+  { name: "Trello", slug: "trello" },
+  { name: "Asana", slug: "asana" },
+  { name: "Stripe", slug: "stripe" },
+  { name: "Shopify", slug: "shopify" },
+  { name: "GitHub", slug: "github" },
+  { name: "Jira", slug: "jira" },
+  { name: "Discord", slug: "discord" },
+  { name: "Microsoft Teams", slug: "microsoftteams" },
+  { name: "Dropbox", slug: "dropbox" },
+  { name: "OpenAI", slug: "openai" },
 ] as const
+
+function logoSrc(slug: string) {
+  return `https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/${slug}.svg`
+}
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false)
@@ -110,13 +114,13 @@ export default function App() {
               title={logo.name}
             >
               <img
-                src={`https://cdn.simpleicons.org/${logo.slug}/${logo.color}`}
+                src={logoSrc(logo.slug)}
                 alt={`${logo.name} logo`}
                 width={40}
                 height={40}
                 loading="lazy"
                 decoding="async"
-                className="h-8 w-8 object-contain opacity-80 transition-opacity hover:opacity-100 sm:h-9 sm:w-9 md:h-10 md:w-10 dark:opacity-90 dark:brightness-110"
+                className="h-8 w-8 object-contain opacity-70 transition-opacity hover:opacity-100 sm:h-9 sm:w-9 md:h-10 md:w-10 dark:invert dark:opacity-80 dark:hover:opacity-100"
               />
               <span className="hidden text-sm font-medium tracking-tight text-muted-foreground sm:inline">
                 {logo.name}
