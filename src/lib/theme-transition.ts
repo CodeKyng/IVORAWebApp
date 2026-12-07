@@ -8,46 +8,53 @@ function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  )
 }
 
 function supportsViewTransition(): boolean {
-  return typeof document !== "undefined" && "startViewTransition" in document;
+  return typeof document !== "undefined" && "startViewTransition" in document
 }
 
+export type ThemeApplyFn = (nextDark: boolean) => void
+
 /**
- * Toggle the `.dark` class on <html> with a diagonal wipe animation.
+ * Toggle theme with a diagonal wipe.
+ * `onApply` is called inside the view-transition update callback so React
+ * state (and any data-theme attributes) stay in sync with the snapshot.
  * Returns the new dark-mode boolean.
  */
 export function toggleThemeWithDiagonal(
-  currentlyDark: boolean
+  currentlyDark: boolean,
+  onApply?: ThemeApplyFn
 ): Promise<boolean> {
-  const nextDark = !currentlyDark;
+  const nextDark = !currentlyDark
 
   const apply = () => {
-    document.documentElement.classList.toggle("dark", nextDark);
-    document.documentElement.dataset.theme = nextDark ? "dark" : "light";
-  };
-
-  if (!supportsViewTransition() || prefersReducedMotion()) {
-    apply();
-    return Promise.resolve(nextDark);
+    document.documentElement.classList.toggle("dark", nextDark)
+    document.documentElement.dataset.theme = nextDark ? "dark" : "light"
+    onApply?.(nextDark)
   }
 
+  if (!supportsViewTransition() || prefersReducedMotion()) {
+    apply()
+    return Promise.resolve(nextDark)
+  }
+
+  // Direction used by CSS to pick the wipe keyframe
   document.documentElement.dataset.themeTransition = nextDark
     ? "to-dark"
-    : "to-light";
+    : "to-light"
 
   const transition = document.startViewTransition(() => {
-    apply();
-  });
+    apply()
+  })
 
   return transition.finished
     .catch(() => {
-      /* transition aborted — class already applied */
+      /* aborted — class already applied */
     })
     .then(() => {
-      delete document.documentElement.dataset.themeTransition;
-      return nextDark;
-    });
+      delete document.documentElement.dataset.themeTransition
+      return nextDark
+    })
 }

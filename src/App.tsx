@@ -20,8 +20,11 @@ export default function App() {
     if (transitioning) return
     setTransitioning(true)
     try {
-      const next = await toggleThemeWithDiagonal(darkMode)
-      setDarkMode(next)
+      // Apply React state inside the view-transition update so the hero
+      // data-theme and the document .dark class change in the same frame.
+      await toggleThemeWithDiagonal(darkMode, (next) => {
+        setDarkMode(next)
+      })
     } finally {
       setTimeout(() => setTransitioning(false), 50)
     }
