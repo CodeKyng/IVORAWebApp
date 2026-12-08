@@ -1,20 +1,31 @@
-import { useEffect, useState, type ComponentType } from "react"
-import LandingPage from "@/pages/publicPages/landingPage"
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
+import LandingPage from "@/pages/landing"
+import LoginPage from "@/pages/auth/login"
+import SignupPage from "@/pages/auth/signup"
+import DashboardLayout from "@/layouts/dashboard-layout"
+import OverviewPage from "@/pages/dashboard/overview"
+import AutomationsPage from "@/pages/dashboard/automations"
+import MarketplacePage from "@/pages/dashboard/marketplace"
+import ResultsPage from "@/pages/dashboard/results"
+import SettingsPage from "@/pages/dashboard/settings"
 
-const pages: Record<string, ComponentType> = {
-  "/": LandingPage,
-  "/landing": LandingPage,
-}
-
-function NotFoundPage() {
+export default function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">404</p>
-      <h1 className="text-3xl font-bold">Page not found</h1>
-      <a className="text-primary underline underline-offset-4" href="/">
-        Return to home
-      </a>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<OverviewPage />} />
+          <Route path="automations" element={<AutomationsPage />} />
+          <Route path="marketplace" element={<MarketplacePage />} />
+          <Route path="results" element={<ResultsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
