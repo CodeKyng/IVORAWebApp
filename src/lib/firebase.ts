@@ -11,11 +11,18 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID as string,
 }
 
-function createFirebaseApp(): FirebaseApp {
+const requiredConfigValues = Object.values(firebaseConfig)
+
+export const isFirebaseConfigured = requiredConfigValues.every(
+  (value) => typeof value === "string" && value.trim().length > 0,
+)
+
+function createFirebaseApp(): FirebaseApp | null {
+  if (!isFirebaseConfigured) return null
   if (getApps().length) return getApps()[0]!
   return initializeApp(firebaseConfig)
 }
 
 export const app = createFirebaseApp()
-export const auth: Auth = getAuth(app)
-export const db: Firestore = getFirestore(app)
+export const auth: Auth | null = app ? getAuth(app) : null
+export const db: Firestore | null = app ? getFirestore(app) : null

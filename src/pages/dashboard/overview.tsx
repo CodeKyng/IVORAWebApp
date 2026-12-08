@@ -7,6 +7,7 @@ import { overviewStats, activityFeed, myAutomations, chartData } from "@/data/da
 import { Link } from "react-router-dom"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { Bot, MessageSquare, Sparkles, Shield } from "lucide-react"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 const icons = [Bot, Sparkles, MessageSquare, Shield]
 
@@ -14,7 +15,8 @@ export default function OverviewPage() {
   return (
     <>
       <AppHeader greeting />
-      <main className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+      <ScrollArea className="min-h-0 flex-1">
+      <main className="space-y-5 p-4 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {overviewStats.map((stat, i) => {
             const Icon = icons[i]
@@ -120,6 +122,7 @@ export default function OverviewPage() {
           </div>
         </div>
       </main>
+      </ScrollArea>
     </>
   )
 }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { resultsRows } from "@/data/dashboard"
 import { Search, Download } from "lucide-react"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 const resultStats = [
   { label: "Total Leads", value: "342", delta: "+18.2%" },
@@ -20,7 +21,8 @@ export default function ResultsPage() {
   return (
     <>
       <AppHeader title="Results" subtitle="Every lead, reply and post your automations generated" />
-      <main className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+      <ScrollArea className="min-h-0 flex-1">
+      <main className="space-y-5 p-4 sm:p-6">
         <div className="flex justify-end gap-2">
           <Button variant="outline" size="sm" className="border-white/10 bg-transparent text-white hover:bg-white/5">Last 30 Days</Button>
           <Button size="sm" className="gap-1.5 bg-violet-600 hover:bg-violet-500"><Download className="size-3.5" /> Export</Button>
@@ -46,7 +48,8 @@ export default function ResultsPage() {
               <Input placeholder="Search contact..." className="h-8 border-white/10 bg-white/5 pl-8 text-xs text-white placeholder:text-white/40" />
             </div>
           </CardHeader>
-          <CardContent className="overflow-x-auto px-0">
+          <CardContent className="px-0">
+            <ScrollArea orientation="horizontal" className="max-w-full">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="text-[11px] tracking-wide text-white/40 uppercase">
                 <tr className="border-b border-white/5">
@@ -66,9 +69,11 @@ export default function ResultsPage() {
                 ))}
               </tbody>
             </table>
+            </ScrollArea>
           </CardContent>
         </Card>
       </main>
+      </ScrollArea>
     </>
   )
 }

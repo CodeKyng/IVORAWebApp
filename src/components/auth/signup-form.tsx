@@ -5,39 +5,39 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/contexts/auth-context"
-import { FirebaseError } from "firebase/app"
-
-function authErrorMessage(error: unknown) {
-  if (error instanceof FirebaseError) {
-    switch (error.code) {
-      case "auth/email-already-in-use":
-        return "An account with this email already exists."
-      case "auth/weak-password":
-        return "Password should be at least 6 characters."
-      case "auth/invalid-email":
-        return "Enter a valid email address."
-      default:
-        return error.message
-    }
-  }
-  return "Something went wrong. Please try again."
-}
+import type { UserGender } from "@/contexts/auth-context"
+import { authErrorMessage } from "@/lib/auth-error"
+import { GoogleButton } from "@/components/auth/google-button"
 
 export function SignupForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
   const navigate = useNavigate()
-  const { signUp } = useAuth()
+  const { signUp, signInWithGoogle } = useAuth()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [gender, setGender] = useState<UserGender>("male")
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+
+  async function onGoogleClick() {
+    setError(null)
+    setPending(true)
+    try {
+      await signInWithGoogle()
+      navigate("/dashboard")
+    } catch (err) {
+      setError(authErrorMessage(err))
+    } finally {
+      setPending(false)
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
     setPending(true)
     try {
-      await signUp(name, email.trim(), password)
+      await signUp(name, email.trim(), password, gender)
       navigate("/dashboard")
     } catch (err) {
       setError(authErrorMessage(err))
@@ -91,6 +91,18 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
             minLength={6}
           />
         </div>
+        <div className="grid gap-2">
+          <Label htmlFor="avatar-gender">Avatar preference</Label>
+          <select
+            id="avatar-gender"
+            value={gender}
+            onChange={(event) => setGender(event.target.value as UserGender)}
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
         {error ? (
           <p className="text-sm text-destructive" role="alert">
             {error}
@@ -100,6 +112,10 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
           {pending ? "Creating account\u2026" : "Create account"}
         </Button>
       </div>
+      <div className="relative text-center text-xs text-muted-foreground after:absolute after:top-1/2 after:right-0 after:left-0 after:-z-10 after:border-t after:border-border">
+        <span className="bg-background px-2">Or continue with</span>
+      </div>
+      <GoogleButton label="Sign up with Google" pending={pending} onClick={onGoogleClick} />
       <div className="text-center text-sm">
         Already have an account?{" "}
         <Link to="/login" className="underline underline-offset-4">

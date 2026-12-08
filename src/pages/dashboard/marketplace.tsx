@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { marketplaceBots } from "@/data/dashboard"
 import { Search, Star, Heart, Zap } from "lucide-react"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 const categories = ["All", "Lead Gen", "Social Media", "Sales", "Content"] as const
 
@@ -15,7 +16,8 @@ export default function MarketplacePage() {
   return (
     <>
       <AppHeader title="Marketplace" subtitle="Automate your business in one click ✨" />
-      <main className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+      <ScrollArea className="min-h-0 flex-1">
+      <main className="space-y-5 p-4 sm:p-6">
         <div className="relative max-w-xl">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/40" />
           <Input placeholder="Search bots, templates, integrations..." className="h-9 border-white/10 bg-white/5 pl-9 text-white placeholder:text-white/40" />
@@ -62,6 +64,7 @@ export default function MarketplacePage() {
           ))}
         </div>
       </main>
+      </ScrollArea>
     </>
   )
 }

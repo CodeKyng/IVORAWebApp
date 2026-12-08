@@ -5,33 +5,29 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/contexts/auth-context"
-import { FirebaseError } from "firebase/app"
-
-function authErrorMessage(error: unknown) {
-  if (error instanceof FirebaseError) {
-    switch (error.code) {
-      case "auth/invalid-credential":
-      case "auth/wrong-password":
-      case "auth/user-not-found":
-        return "Invalid email or password."
-      case "auth/too-many-requests":
-        return "Too many attempts. Try again later."
-      case "auth/invalid-email":
-        return "Enter a valid email address."
-      default:
-        return error.message
-    }
-  }
-  return "Something went wrong. Please try again."
-}
+import { authErrorMessage } from "@/lib/auth-error"
+import { GoogleButton } from "@/components/auth/google-button"
 
 export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
   const navigate = useNavigate()
-  const { signIn } = useAuth()
+  const { signIn, signInWithGoogle } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+
+  async function onGoogleClick() {
+    setError(null)
+    setPending(true)
+    try {
+      await signInWithGoogle()
+      navigate("/dashboard")
+    } catch (err) {
+      setError(authErrorMessage(err))
+    } finally {
+      setPending(false)
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -93,6 +89,10 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
           {pending ? "Signing in\u2026" : "Login"}
         </Button>
       </div>
+      <div className="relative text-center text-xs text-muted-foreground after:absolute after:top-1/2 after:right-0 after:left-0 after:-z-10 after:border-t after:border-border">
+        <span className="bg-background px-2">Or continue with</span>
+      </div>
+      <GoogleButton label="Continue with Google" pending={pending} onClick={onGoogleClick} />
       <div className="text-center text-sm">
         Don&apos;t have an account?{" "}
         <Link to="/signup" className="underline underline-offset-4">

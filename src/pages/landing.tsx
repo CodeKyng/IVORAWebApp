@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react"
+﻿import { useCallback } from "react"
 import InkOrbitFeatures from "@/components/ui/ink-orbit-features"
 import Hero from "@/components/hero"
 import { Slider } from "@/components/ui/Slider"
 import { FaqAccordion } from "@/components/faq"
 import { PAYMENT_FREQUENCIES, PRICING_TIERS, PricingSection } from "@/components/ui/pricing-section"
 import { WordmarkFooter } from "@/components/ui/wordmark-footer"
-import { toggleThemeWithDiagonal } from "@/lib/theme-transition"
+import { useTheme } from "@/contexts/theme-context"
 
 const INTEGRATION_LOGOS = [
   { name: "Slack", slug: "slack" },
@@ -35,37 +35,42 @@ function logoSrc(slug: string) {
 }
 
 export default function LandingPage() {
-  const [darkMode, setDarkMode] = useState(false)
-  const [transitioning, setTransitioning] = useState(false)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode)
-    document.documentElement.dataset.theme = darkMode ? "dark" : "light"
-  }, [darkMode])
-
-  const handleToggleDarkMode = useCallback(async () => {
-    if (transitioning) return
-    setTransitioning(true)
-    try {
-      await toggleThemeWithDiagonal(darkMode, (next) => setDarkMode(next))
-    } finally {
-      setTimeout(() => setTransitioning(false), 50)
-    }
-  }, [darkMode, transitioning])
+  const { darkMode, toggleTheme } = useTheme()
+  const handleToggleDarkMode = useCallback(() => void toggleTheme(), [toggleTheme])
 
   const defaultData = [
-    { answer: "The internet doesn't close. It's available 24/7.", icon: "❤️", iconPosition: "right" as const, id: 1, question: "How late does the internet close?" },
-    { answer: "No, you don't need a license to browse this website.", id: 2, question: "Do I need a license to browse this website?" },
-    { answer: "Our cookies are digital, not edible. They're used for website functionality.", id: 3, question: "What flavour are the cookies?" },
-    { answer: "Yes, but we do have a return policy", icon: "⭐", iconPosition: "left" as const, id: 4, question: "Can I get lost here?" },
-    { answer: "Don't worry, you can always go back or refresh the page.", id: 5, question: "What if I click the wrong button?" },
+    {
+      id: 1,
+      question: "What is IVORA?",
+      answer: "IVORA designs AI-powered automation systems that connect your business tools, context, and repeatable processes. The goal is to reduce manual work and help your team run workflows more smoothly.",
+    },
+    {
+      id: 2,
+      question: "What kinds of work can IVORA automate?",
+      answer: "Common use cases include lead capture and qualification, reporting, content workflows, customer support, and other repetitive operations. We shape each workflow around the process your team wants to improve.",
+    },
+    {
+      id: 3,
+      question: "Can IVORA connect to the tools we already use?",
+      answer: "IVORA is designed to connect the tools a team already uses, including common spreadsheets, documents, CRMs, and communication apps. The exact integrations depend on your tools and workflow, so we confirm what is supported during planning.",
+    },
+    {
+      id: 4,
+      question: "How do I choose the right plan?",
+      answer: "Starter includes core platform access for one workspace. Professional adds advanced analytics and priority support; Business adds team management and dedicated support; Enterprise adds custom integrations, security controls, and a dedicated account team.",
+    },
+    {
+      id: 5,
+      question: "Can IVORA support custom requirements?",
+      answer: "Yes. Enterprise is intended for organizations that need tailored integrations or security controls. Contact the team to discuss your tools, workflow, and requirements before choosing a custom plan.",
+    },
   ]
 
   return (
     <div className="min-h-screen w-full min-w-0 overflow-x-hidden">
       <Hero darkMode={darkMode} onToggleDarkMode={handleToggleDarkMode} />
       <InkOrbitFeatures theme={darkMode ? "dark" : "light"} brand="IVORA" />
-      <section aria-label="Integrations" className="w-full border-y border-border/60 bg-background">
+      <section id="integrations" aria-label="Integrations" className="w-full border-y border-border/60 bg-background">
         <p className="px-4 pt-6 text-center text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground sm:pt-8 sm:text-sm">
           Connects with the tools your team already uses
         </p>
@@ -78,9 +83,10 @@ export default function LandingPage() {
           ))}
         </Slider>
       </section>
-      <PricingSection title="Plans that grow with you" subtitle="Straightforward options for every stage of your business." frequencies={PAYMENT_FREQUENCIES} tiers={PRICING_TIERS} />
+      <PricingSection title="Plans that grow with you" subtitle="Straightforward options for every stage of your business." frequencies={PAYMENT_FREQUENCIES} tiers={PRICING_TIERS} theme={darkMode ? "dark" : "light"} />
       <FaqAccordion data={defaultData} className="w-full" darkMode={darkMode} timestamp="Updated daily at 12:00 PM" />
       <WordmarkFooter name="IVORA" legalName="IVORA" year={new Date().getFullYear()} description="Thoughtful tools and experiences, designed to help your business move forward." email="hello@ivora.com" status="Here to help" columns={[{ title: "Explore", links: [{ label: "Features", href: "#features" }, { label: "Pricing", href: "#pricing" }, { label: "FAQs", href: "#faq" }] }, { title: "Company", links: [{ label: "Contact", href: "mailto:hello@ivora.com" }] }, { title: "Legal", links: [{ label: "Privacy", href: "#privacy" }, { label: "Terms", href: "#terms" }] }]} />
     </div>
   )
 }
+

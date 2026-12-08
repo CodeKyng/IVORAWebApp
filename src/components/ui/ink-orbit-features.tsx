@@ -155,7 +155,7 @@ export default function InkOrbitFeatures({
   const [featRef, featIn] = useInView(0.12)
 
   return (
-    <div className={"ib-root " + className} data-theme={dark ? "dark" : "light"} style={style}>
+    <div id="features" className={"ib-root " + className} data-theme={dark ? "dark" : "light"} style={style}>
       <style>{IB_CSS}</style>
       <div className="ib-shell">
         <section className="ib-sec" aria-labelledby={uid + "feat"}>

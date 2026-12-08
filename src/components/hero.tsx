@@ -21,7 +21,12 @@ const CARDS: LayerCard[] = [
   { id: "sources", number: "01", side: "right", top: "68%", delay: ".15s", title: "Connected Sources", blurb: "Apps · Documents · Business Data", integrations: [{ glyph: "#", color: "#611f69" }, { glyph: "●", color: "#111111" }, { glyph: "☁", color: "#00a1e0" }] },
 ];
 
-const NAV_LINKS = ["Product", "Solutions", "Resources", "Pricing"];
+const NAV_LINKS = [
+  { label: "Product", href: "#features" },
+  { label: "Solutions", href: "#integrations" },
+  { label: "Resources", href: "#faq" },
+  { label: "Pricing", href: "#pricing" },
+];
 const STATS = [
   { value: "10K+", label: "Active teams", path: "M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3.200 2.500 3.500 6" },
   { value: "4.9/5", label: "Customer rating", path: "m12 3 2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.800 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8Z" },
@@ -73,16 +78,16 @@ export default function Hero({ darkMode, onToggleDarkMode }: { darkMode: boolean
             <img src="/logo.png" alt="IVORA" className="logo-img" />
           </a>
           <ul className="links">
-            {NAV_LINKS.map((label) => (
-              <li key={label}><a href={`#${label.toLowerCase()}`}>{label}</a></li>
+            {NAV_LINKS.map(({ label, href }) => (
+              <li key={label}><a href={href}>{label}</a></li>
             ))}
           </ul>
           <div className="nav-right">
             <button type="button" className="theme-toggle" onClick={onToggleDarkMode} aria-pressed={darkMode} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
               {darkMode ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
-            <a className="login" href="#">Log in</a>
-            <a className="pill dark cta-desktop" href="#">Get Started <ArrowIcon /></a>
+            <a className="login" href="/login">Log in</a>
+            <a className="pill dark cta-desktop" href="/signup">Get Started <ArrowIcon /></a>
             <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-nav" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((v) => !v)}>
               {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
@@ -90,13 +95,13 @@ export default function Hero({ darkMode, onToggleDarkMode }: { darkMode: boolean
         </nav>
         <div id="mobile-nav" className={`mobile-panel${menuOpen ? " open" : ""}`} hidden={!menuOpen}>
           <ul className="mobile-links">
-            {NAV_LINKS.map((label) => (
-              <li key={label}><a href={`#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a></li>
+            {NAV_LINKS.map(({ label, href }) => (
+              <li key={label}><a href={href} onClick={() => setMenuOpen(false)}>{label}</a></li>
             ))}
           </ul>
           <div className="mobile-actions">
-            <a className="login" href="#" onClick={() => setMenuOpen(false)}>Log in</a>
-            <a className="pill dark" href="#" onClick={() => setMenuOpen(false)}>Get Started <ArrowIcon /></a>
+            <a className="login" href="/login" onClick={() => setMenuOpen(false)}>Log in</a>
+            <a className="pill dark" href="/signup" onClick={() => setMenuOpen(false)}>Get Started <ArrowIcon /></a>
           </div>
         </div>
       </header>
@@ -105,8 +110,8 @@ export default function Hero({ darkMode, onToggleDarkMode }: { darkMode: boolean
           <h1>Build, automate and scale your workflows with <span>AI.</span></h1>
           <p className="lead">Connect your tools, automate repetitive work, and give your team a single intelligent system for everything that matters.</p>
           <div className="cta">
-            <a className="pill orange" href="#">Start Free <ArrowIcon /></a>
-            <a className="pill ghost" href="#">See how it works</a>
+            <a className="pill orange" href="/signup">Start Free <ArrowIcon /></a>
+            <a className="pill ghost" href="#features">See how it works</a>
           </div>
           <ul className="stats">
             {STATS.map(({ value, label, path }) => (
@@ -149,7 +154,7 @@ const css = `
 .syntra {
   --bg:#f7f6ff; --bg2:#ece9ff; --ink:#08072d; --mute:#716d8a; --line:#e2dff1; --card:#fff; --or:#5424f5; --or2:#3210d8;
   --l1:#fbfaff; --l2:#e9e5ff; --edge:#c9bfff; --shadow:rgba(38,20,110,.16); --lab:#aaa4c4;
-  font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden;
+  font-family: Inter, system-ui, sans-serif; background: linear-gradient(135deg, var(--bg) 0%, var(--bg) 54%, var(--bg2) 54%, var(--bg2) 100%); color: var(--ink); min-height: 100vh; overflow-x: hidden;
 }
 .syntra * { box-sizing: border-box; margin: 0; }
 .syntra a { color: inherit; text-decoration: none; }
@@ -157,7 +162,7 @@ const css = `
   --bg:#0c0b20; --bg2:#171337; --ink:#f7f5ff; --mute:#aaa5c8; --line:#2c2850; --card:#15132f;
   --l1:#29234e; --l2:#1b1739; --edge:#100d2a; --shadow:rgba(0,0,0,.5); --lab:#5e587f;
 }
-.syntra header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.syntra header { position: fixed; inset: 0 0 auto; width: 100%; z-index: 100; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .syntra nav { max-width: 1280px; margin: auto; height: 4.5rem; padding: 0 1.5rem; display: flex; align-items: center; gap: 2rem; }
 .syntra .logo-img { display: block; height: 2.25rem; width: auto; max-width: 7.5rem; object-fit: contain; }
 .syntra .links { display: flex; gap: 2rem; margin: 0 auto; font-size: .9rem; font-weight: 500; list-style: none; padding: 0; }
@@ -249,7 +254,7 @@ const css = `
   justify-content: center;
 }
 
-.syntra .hero { max-width: 1280px; margin: auto; padding: 3rem 1.5rem 2rem; display: grid; grid-template-columns: minmax(0,5fr) minmax(0,6fr); align-items: center; gap: 1rem; min-height: calc(100vh - 4.5rem); }
+.syntra .hero { max-width: 1280px; margin: auto; padding: 7.5rem 1.5rem 2rem; display: grid; grid-template-columns: minmax(0,5fr) minmax(0,6fr); align-items: center; gap: 1rem; min-height: 100vh; }
 .syntra h1 { font-size: clamp(2rem, 5.2vw, 4rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 500; }
 .syntra h1 span { color: var(--or); }
 .syntra .lead { margin-top: 1.6rem; max-width: 27rem; color: var(--mute); font-size: 1.05rem; line-height: 1.6; }
@@ -293,7 +298,7 @@ const css = `
   .syntra nav { justify-content: space-between; height: 3.75rem; padding: 0 1rem; gap: .75rem; }
   .syntra .nav-right { gap: .5rem; }
   .syntra .theme-toggle, .syntra .menu-toggle { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; }
-  .syntra .hero { grid-template-columns: 1fr; min-height: 0; padding: 1.75rem 1.15rem 2rem; gap: 1.75rem; }
+  .syntra .hero { grid-template-columns: 1fr; min-height: 0; padding: 5.5rem 1.15rem 2rem; gap: 1.75rem; }
   .syntra h1 { font-size: clamp(2rem, 8vw, 2.75rem); }
   .syntra .viz { font-size: clamp(9px, 2.6vw, 13px); height: auto; }
   .syntra .scene { position: relative; height: 28em; }

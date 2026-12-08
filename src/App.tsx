@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { AuthProvider } from "@/contexts/auth-context"
+import { ThemeProvider } from "@/contexts/theme-context"
 import { RequireAuth } from "@/components/auth/require-auth"
 import LandingPage from "@/pages/landing"
 import LoginPage from "@/pages/auth/login"
@@ -12,7 +13,9 @@ import ResultsPage from "@/pages/dashboard/results"
 import SettingsPage from "@/pages/dashboard/settings"
 
 export default function App() {
+  
   return (
+    <ThemeProvider>
     <AuthProvider>
       <BrowserRouter>
         <Routes>
@@ -37,18 +40,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+    </ThemeProvider>
   )
-}
-
-export default function App() {
-  const [pathname, setPathname] = useState(() => window.location.pathname.replace(/\/$/, "") || "/")
-
-  useEffect(() => {
-    const syncPath = () => setPathname(window.location.pathname.replace(/\/$/, "") || "/")
-    window.addEventListener("popstate", syncPath)
-    return () => window.removeEventListener("popstate", syncPath)
-  }, [])
-
-  const Page = pages[pathname] ?? NotFoundPage
-  return <Page />
 }
