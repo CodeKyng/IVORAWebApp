@@ -1,4 +1,5 @@
-import { Bell, Plus, Search } from "lucide-react"
+import { Bell, Menu, Plus, Search } from "lucide-react"
+import { useOutletContext } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { UserMenu } from "@/components/dashboard/user-menu"
@@ -7,8 +8,10 @@ import { useAuth } from "@/contexts/auth-context"
 import { getUserDisplayName } from "@/lib/user-profile"
 
 type AppHeaderProps = { title?: string; subtitle?: string; greeting?: boolean }
+type DashboardOutletContext = { onOpenSidebar: () => void }
 
 export function AppHeader({ title, subtitle, greeting }: AppHeaderProps) {
+  const { onOpenSidebar } = useOutletContext<DashboardOutletContext>()
   const { user } = useAuth()
   const userName = getUserDisplayName(user)
   const today = new Intl.DateTimeFormat(undefined, {
@@ -19,6 +22,16 @@ export function AppHeader({ title, subtitle, greeting }: AppHeaderProps) {
 
   return (
     <header className="flex flex-wrap items-center gap-3 border-b border-white/5 bg-[#0c0b1a]/80 px-4 py-3 backdrop-blur-md sm:px-6">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="shrink-0 text-white/70 hover:bg-white/10 hover:text-white md:hidden"
+        aria-label="Open navigation menu"
+        onClick={onOpenSidebar}
+      >
+        <Menu className="size-5" />
+      </Button>
       <div className="min-w-0 flex-1">
         {greeting ? (
           <>

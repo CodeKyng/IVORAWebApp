@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { getUserDisplayName, getUserInitials } from "@/lib/user-profile"
 import { cn } from "@/lib/utils"
 
-export function UserMenu({ variant = "avatar" }: { variant?: "avatar" | "sidebar" }) {
+export function UserMenu({ variant = "avatar", onNavigate }: { variant?: "avatar" | "sidebar"; onNavigate?: () => void }) {
   const { user, signOut, gender } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
@@ -62,7 +62,10 @@ export function UserMenu({ variant = "avatar" }: { variant?: "avatar" | "sidebar
             </div>
             <Link
               to="/dashboard/settings"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false)
+                onNavigate?.()
+              }}
               className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm text-white/80 hover:bg-white/5 hover:text-white"
             >
               <UserRound className="size-4" />
