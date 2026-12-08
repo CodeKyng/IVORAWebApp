@@ -1,103 +1,32 @@
-import { useState } from "react"
-import InkOrbitFeatures from "@/components/ui/ink-orbit-features"
-import Hero from "@/components/hero"
-import { Slider } from "./components/ui/Slider"
-import { FaqAccordion } from "@/components/faq";
-import { PAYMENT_FREQUENCIES, PRICING_TIERS, PricingSection } from "@/components/ui/pricing-section"
-import { WordmarkFooter } from "@/components/ui/wordmark-footer"
+import { useEffect, useState, type ComponentType } from "react"
+import LandingPage from "@/pages/publicPages/landingPage"
+
+const pages: Record<string, ComponentType> = {
+  "/": LandingPage,
+  "/landing": LandingPage,
+}
+
+function NotFoundPage() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">404</p>
+      <h1 className="text-3xl font-bold">Page not found</h1>
+      <a className="text-primary underline underline-offset-4" href="/">
+        Return to home
+      </a>
+    </main>
+  )
+}
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(false)
+  const [pathname, setPathname] = useState(() => window.location.pathname.replace(/\/$/, "") || "/")
 
-  const defaultData = [
-    {
-      answer: "The internet doesn't close. It's available 24/7.",
-      icon: "❤️",
-      iconPosition: "right" as const,
-      id: 1,
-      question: "How late does the internet close?",
-    },
-    {
-      answer: "No, you don't need a license to browse this website.",
-      id: 2,
-      question: "Do I need a license to browse this website?",
-    },
-    {
-      answer: "Our cookies are digital, not edible. They're used for website functionality.",
-      id: 3,
-      question: "What flavour are the cookies?",
-    },
-    {
-      answer: "Yes, but we do have a return policy",
-      icon: "⭐",
-      iconPosition: "left" as const,
-      id: 4,
-      question: "Can I get lost here?",
-    },
-    {
-      answer: "Don't worry, you can always go back or refresh the page.",
-      id: 5,
-      question: "What if I click the wrong button?",
-    },
-  ];
-  
+  useEffect(() => {
+    const syncPath = () => setPathname(window.location.pathname.replace(/\/$/, "") || "/")
+    window.addEventListener("popstate", syncPath)
+    return () => window.removeEventListener("popstate", syncPath)
+  }, [])
 
-  return (
-    <div className="min-h-screen w-full overflow-x-hidden">
-      <Hero darkMode={darkMode} onToggleDarkMode={() => setDarkMode((current) => !current)} />
-      <InkOrbitFeatures theme={darkMode ? "dark" : "light"} brand="IVORA" />
-      <Slider gap={24} reverse className="w-full overflow-hidden bg-white py-3 sm:py-5">
-      <img
-        src="https://motion-primitives.com/apple_music_logo.svg"
-        alt="Apple Music logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-      <img
-        src="https://motion-primitives.com/chrome_logo.svg"
-        alt="Chrome logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-      <img
-        src="https://motion-primitives.com/strava_logo.svg"
-        alt="Strava logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-      <img
-        src="https://motion-primitives.com/nintendo_logo.svg"
-        alt="Nintendo logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-      <img
-        src="https://motion-primitives.com/jquery_logo.svg"
-        alt="Jquery logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-      <img
-        src="https://motion-primitives.com/prada_logo.svg"
-        alt="Prada logo"
-        className="h-16 w-auto sm:h-20 md:h-[120px]"
-      />
-    </Slider>
-    <PricingSection title="Plans that grow with you" subtitle="Straightforward options for every stage of your business." frequencies={PAYMENT_FREQUENCIES} tiers={PRICING_TIERS} />
-    <FaqAccordion
-      data={defaultData}
-      className="w-full"
-      darkMode={darkMode}
-      timestamp="Updated daily at 12:00 PM"
-    />
-    <WordmarkFooter
-      name="IVORA"
-      legalName="IVORA"
-      year={new Date().getFullYear()}
-      description="Thoughtful tools and experiences, designed to help your business move forward."
-      email="hello@ivora.com"
-      status="Here to help"
-      columns={[
-        { title: "Explore", links: [{ label: "Features", href: "#features" }, { label: "Pricing", href: "#pricing" }, { label: "FAQs", href: "#faq" }] },
-        { title: "Company", links: [{ label: "Contact", href: "mailto:hello@ivora.com" }] },
-        { title: "Legal", links: [{ label: "Privacy", href: "#privacy" }, { label: "Terms", href: "#terms" }] },
-      ]}
-    />
-    </div>
-  )
+  const Page = pages[pathname] ?? NotFoundPage
+  return <Page />
 }
