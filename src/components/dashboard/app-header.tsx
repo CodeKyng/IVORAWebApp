@@ -1,0 +1,41 @@
+import { Bell, Search, Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Link } from "react-router-dom"
+
+type AppHeaderProps = { title?: string; subtitle?: string; greeting?: boolean }
+
+export function AppHeader({ title, subtitle, greeting }: AppHeaderProps) {
+  return (
+    <header className="flex flex-wrap items-center gap-3 border-b border-white/5 bg-[#0c0b1a]/80 px-4 py-3 backdrop-blur-md sm:px-6">
+      <div className="min-w-0 flex-1">
+        {greeting ? (
+          <>
+            <h1 className="truncate text-base font-semibold text-white sm:text-lg">Welcome back, Good Morning 👋</h1>
+            <p className="truncate text-xs text-white/50">Tuesday, May 13 · Here&apos;s what&apos;s happening across your automations today.</p>
+          </>
+        ) : (
+          <>
+            {title && <h1 className="truncate text-base font-semibold text-white sm:text-lg">{title}</h1>}
+            {subtitle && <p className="truncate text-xs text-white/50">{subtitle}</p>}
+          </>
+        )}
+      </div>
+      <div className="relative hidden w-full max-w-xs md:block">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/40" />
+        <Input placeholder="Search automations, leads, templates..." className="h-9 border-white/10 bg-white/5 pl-9 text-sm text-white placeholder:text-white/40" />
+      </div>
+      <Button variant="ghost" size="icon" className="text-white/70 hover:bg-white/10 hover:text-white"><Bell className="size-4" /></Button>
+      <Button size="sm" className="hidden gap-1.5 rounded-full bg-gradient-to-r from-[#7047ff] to-[#5424f5] sm:inline-flex">
+        <Plus className="size-4" /> New Automation
+      </Button>
+      <Link to="/dashboard/settings">
+        <Avatar className="size-8 ring-2 ring-white/10">
+          <AvatarImage src="https://api.dicebear.com/9.x/avataaars/svg?seed=Alex" alt="Alex" />
+          <AvatarFallback>AM</AvatarFallback>
+        </Avatar>
+      </Link>
+    </header>
+  )
+}
