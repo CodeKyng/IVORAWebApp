@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/dashboard/app-sidebar"
 
 export default function DashboardLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   useEffect(() => {
     if (!mobileNavOpen) return
@@ -18,7 +19,7 @@ export default function DashboardLayout() {
   return (
     <div className="dashboard-shell flex h-svh overflow-hidden bg-[#080712] text-white">
       <div className="hidden h-full md:block">
-        <AppSidebar />
+        <AppSidebar collapsed={sidebarCollapsed} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} />
       </div>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Outlet context={{ onOpenSidebar: () => setMobileNavOpen(true) }} />
@@ -32,7 +33,7 @@ export default function DashboardLayout() {
             onClick={() => setMobileNavOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 z-10 h-svh shadow-2xl shadow-black/40">
-            <AppSidebar onNavigate={() => setMobileNavOpen(false)} />
+            <AppSidebar collapsed={false} onNavigate={() => setMobileNavOpen(false)} />
           </div>
         </div>,
         document.body,

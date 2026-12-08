@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { getUserDisplayName, getUserInitials } from "@/lib/user-profile"
 import { cn } from "@/lib/utils"
 
-export function UserMenu({ variant = "avatar", onNavigate }: { variant?: "avatar" | "sidebar"; onNavigate?: () => void }) {
+export function UserMenu({ variant = "avatar", onNavigate }: { variant?: "avatar" | "sidebar" | "collapsed"; onNavigate?: () => void }) {
   const { user, signOut, gender } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
@@ -36,7 +36,7 @@ export function UserMenu({ variant = "avatar", onNavigate }: { variant?: "avatar
             : "rounded-full focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0b1a]",
         )}
       >
-        <Avatar className={cn("size-8", variant === "avatar" && "ring-2 ring-white/10")}>
+        <Avatar className={cn("size-8", variant !== "sidebar" && "ring-2 ring-white/10")}>
           <AvatarImage src={user?.photoURL || (gender === "female" ? "/avatars/default-female.svg" : "/avatars/default-male.svg")} alt={name} />
           <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
@@ -49,7 +49,7 @@ export function UserMenu({ variant = "avatar", onNavigate }: { variant?: "avatar
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner
-          side={variant === "sidebar" ? "top" : "bottom"}
+          side={variant === "avatar" ? "bottom" : "top"}
           align="end"
           sideOffset={8}
           collisionPadding={8}
