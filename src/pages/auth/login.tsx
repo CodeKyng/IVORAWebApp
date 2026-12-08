@@ -27,7 +27,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-12 text-[#17104a] dark:text-white">
           <div className="max-w-md space-y-4 text-center">
             <h2 className="text-3xl font-semibold tracking-tight">Automate the work that slows your team down</h2>
-            <p className="text-[#514b73] dark:text-white/80">Connect your tools, deploy AI workflows, and scale outcomes â€” from lead gen to support.</p>
+            <p className="text-[#514b73] dark:text-white/80">Connect your tools, deploy AI workflows, and scale outcomes, from lead gen to support.</p>
           </div>
         </div>
       </div>

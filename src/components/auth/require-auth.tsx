@@ -1,16 +1,13 @@
 import { Navigate, useLocation } from "react-router-dom"
 import { useAuth } from "@/contexts/auth-context"
+import { LazyLoading } from "@/components/ui/lazy-loading"
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
   const location = useLocation()
 
   if (loading) {
-    return (
-      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
-        Loading session\u2026
-      </div>
-    )
+    return <LazyLoading label="Checking your session" />
   }
 
   if (!user) {

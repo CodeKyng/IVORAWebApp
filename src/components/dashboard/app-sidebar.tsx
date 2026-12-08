@@ -1,5 +1,5 @@
 import { NavLink, Link } from "react-router-dom"
-import { LayoutGrid, Bot, Store, BarChart3, Settings, Users, CreditCard, HelpCircle, Sparkles, X, PanelLeftClose, PanelLeftOpen } from "lucide-react"
+import { LayoutGrid, Bot, Store, BarChart3, Settings, Users, CreditCard, HelpCircle, Sparkles, X, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
@@ -8,6 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 
 const mainNav = [
   { to: "/dashboard", label: "Overview", icon: LayoutGrid, end: true },
+  { to: "/dashboard/notifications", label: "Notifications", icon: Bell },
   { to: "/dashboard/automations", label: "My Automations", icon: Bot, badge: "3" },
   { to: "/dashboard/marketplace", label: "Marketplace", icon: Store },
   { to: "/dashboard/results", label: "Results", icon: BarChart3, badge: "342" },
@@ -76,9 +77,9 @@ export function AppSidebar({
         <div>
           {!collapsed && <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">Workspace</p>}
           <ul className="space-y-0.5">
-            {[{ to: "/dashboard/settings", label: "Team Members", icon: Users }, { to: "/dashboard/settings", label: "Billing & Usage", icon: CreditCard }, { to: "/dashboard/settings", label: "Help & Support", icon: HelpCircle }].map((item) => (
+            {[{ to: "/dashboard/team", label: "Team Members", icon: Users }, { to: "/dashboard/billing", label: "Billing & Usage", icon: CreditCard }, { to: "/dashboard/help", label: "Help & Support", icon: HelpCircle }].map((item) => (
               <li key={item.label}>
-                <NavLink to={item.to} onClick={onNavigate} title={collapsed ? item.label : undefined} className={cn("flex items-center rounded-xl py-2.5 text-sm font-medium text-white/65 transition-colors hover:bg-white/5 hover:text-white", collapsed ? "justify-center px-0" : "gap-2.5 px-3")}>
+                <NavLink to={item.to} onClick={onNavigate} title={collapsed ? item.label : undefined} className={({ isActive }) => cn("flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors", collapsed ? "justify-center px-0" : "gap-2.5 px-3", isActive ? "bg-gradient-to-r from-[#5424f5] to-[#7047ff] text-white" : "text-white/65 hover:bg-white/5 hover:text-white")}>
                   <item.icon className="size-4 shrink-0 opacity-90" />
                   <span className={collapsed ? "sr-only" : undefined}>{item.label}</span>
                 </NavLink>

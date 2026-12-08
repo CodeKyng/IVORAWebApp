@@ -1,5 +1,5 @@
 import { Bell, Menu, Plus, Search } from "lucide-react"
-import { useOutletContext } from "react-router-dom"
+import { Link, useOutletContext } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { UserMenu } from "@/components/dashboard/user-menu"
@@ -49,7 +49,7 @@ export function AppHeader({ title, subtitle, greeting }: AppHeaderProps) {
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/40" />
         <Input placeholder="Search automations, leads, templates..." className="h-9 border-white/10 bg-white/5 pl-9 text-sm text-white placeholder:text-white/40" />
       </div>
-      <Button variant="ghost" size="icon" className="text-white/70 hover:bg-white/10 hover:text-white"><Bell className="size-4" /></Button>
+      <Button render={<Link to="/dashboard/notifications" />} variant="ghost" size="icon" className="text-white/70 hover:bg-white/10 hover:text-white" aria-label="Open notifications"><Bell className="size-4" /></Button>
       <Button size="sm" className="hidden gap-1.5 rounded-full bg-gradient-to-r from-[#7047ff] to-[#5424f5] sm:inline-flex">
         <Plus className="size-4" /> New Automation
       </Button>

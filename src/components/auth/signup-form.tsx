@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/auth-context"
 import type { UserGender } from "@/contexts/auth-context"
 import { authErrorMessage } from "@/lib/auth-error"
 import { GoogleButton } from "@/components/auth/google-button"
+import { PasswordInput } from "@/components/auth/password-input"
 
 export function SignupForm({ className, ...props }: React.ComponentPropsWithoutRef<"form">) {
   const navigate = useNavigate()
@@ -81,9 +82,8 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
         </div>
         <div className="grid gap-2">
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

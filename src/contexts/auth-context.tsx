@@ -29,6 +29,7 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<void>
   signInWithGoogle: () => Promise<void>
   signUp: (name: string, email: string, password: string, gender: UserGender) => Promise<void>
+  updateDisplayName: (name: string) => Promise<void>
   updateAvatarGender: (gender: UserGender) => Promise<void>
   signOut: () => Promise<void>
 }
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [gender, setGender] = useState<UserGender>("male")
   const [loading, setLoading] = useState(true)
+  const [profileRevision, setProfileRevision] = useState(0)
 
   useEffect(() => {
     if (!auth) {
@@ -109,12 +111,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await setDoc(doc(db, "users", user.uid), { gender: nextGender }, { merge: true })
         setGender(nextGender)
       },
+      async updateDisplayName(name) {
+        const displayName = name.trim()
+        if (!user || !db || !displayName) throw new Error("Enter a name and try again.")
+        await updateProfile(user, { displayName })
+        await setDoc(doc(db, "users", user.uid), { displayName }, { merge: true })
+        setProfileRevision((revision) => revision + 1)
+      },
       async signOut() {
         if (!auth) throw new Error("Authentication is not configured. Add your Firebase settings to a local .env file.")
         await firebaseSignOut(auth)
       },
     }),
-    [user, gender, loading],
+    [user, gender, loading, profileRevision],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

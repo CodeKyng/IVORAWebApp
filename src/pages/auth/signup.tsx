@@ -27,7 +27,7 @@ export default function SignupPage() {
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-12 text-[#17104a] dark:text-white">
           <div className="max-w-md space-y-4 text-center">
             <h2 className="text-3xl font-semibold tracking-tight">Join teams shipping AI automations with IVORA</h2>
-            <p className="text-[#514b73] dark:text-white/80">Marketplace bots, live activity, and results â€” one workspace for every workflow.</p>
+            <p className="text-[#514b73] dark:text-white/80">Marketplace bots, live activity, and results, one workspace for every workflow.</p>
           </div>
         </div>
       </div>
