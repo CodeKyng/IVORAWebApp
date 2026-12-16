@@ -1,21 +1,30 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { lazy, Suspense } from "react"
+import { Loader } from "@/components/ui/loader"
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom"
 import { AuthProvider } from "@/contexts/auth-context"
 import { ThemeProvider } from "@/contexts/theme-context"
 import { RequireAuth } from "@/components/auth/require-auth"
-import LandingPage from "@/pages/landing"
-import LoginPage from "@/pages/auth/login"
-import SignupPage from "@/pages/auth/signup"
-import DashboardLayout from "@/layouts/dashboard-layout"
-import OverviewPage from "@/pages/dashboard/overview"
-import AutomationsPage from "@/pages/dashboard/automations"
-import MarketplacePage from "@/pages/dashboard/marketplace"
-import ResultsPage from "@/pages/dashboard/results"
-import SettingsPage from "@/pages/dashboard/settings"
-import NotificationsPage from "@/pages/dashboard/notifications"
-import NotFoundPage from "@/pages/not-found"
-import BillingPage from "@/pages/dashboard/billing"
-import TeamMembersPage from "@/pages/dashboard/team-members"
-import HelpSupportPage from "@/pages/dashboard/help-support"
+
+const LandingPage = lazy(() => import("@/pages/landing"))
+const LoginPage = lazy(() => import("@/pages/auth/login"))
+const SignupPage = lazy(() => import("@/pages/auth/signup"))
+const DashboardLayout = lazy(() => import("@/layouts/dashboard-layout"))
+const OverviewPage = lazy(() => import("@/pages/dashboard/overview"))
+const AutomationsPage = lazy(() => import("@/pages/dashboard/automations"))
+const MarketplacePage = lazy(() => import("@/pages/dashboard/marketplace"))
+const ResultsPage = lazy(() => import("@/pages/dashboard/results"))
+const SettingsPage = lazy(() => import("@/pages/dashboard/settings"))
+const NotificationsPage = lazy(() => import("@/pages/dashboard/notifications"))
+const NotFoundPage = lazy(() => import("@/pages/not-found"))
+const BillingPage = lazy(() => import("@/pages/dashboard/billing"))
+const TeamMembersPage = lazy(() => import("@/pages/dashboard/team-members"))
+const HelpSupportPage = lazy(() => import("@/pages/dashboard/help-support"))
+const ReferralsPage = lazy(() => import("@/pages/dashboard/referrals"))
+const loadPublicPages = () => import("@/pages/publicPages/public-pages")
+const PublicLayout = lazy(() => loadPublicPages().then(module => ({ default: module.PublicLayout })))
+const ProductPage = lazy(() => loadPublicPages().then(module => ({ default: module.ProductPage })))
+const SolutionsPage = lazy(() => loadPublicPages().then(module => ({ default: module.SolutionsPage })))
+const ResourcesPage = lazy(() => loadPublicPages().then(module => ({ default: module.ResourcesPage })))
 
 export default function App() {
   
@@ -23,8 +32,15 @@ export default function App() {
     <ThemeProvider>
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        <Suspense fallback={<Loader label="Loading your page" />}>
+          <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/pricing" element={<Navigate to="/#pricing" replace />} />
+          <Route element={<PublicLayout />}>
+            <Route path="/product" element={<ProductPage />} />
+            <Route path="/solutions" element={<SolutionsPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
+          </Route>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route
@@ -38,6 +54,7 @@ export default function App() {
             <Route index element={<OverviewPage />} />
             <Route path="automations" element={<AutomationsPage />} />
             <Route path="marketplace" element={<MarketplacePage />} />
+            <Route path="referrals" element={<ReferralsPage />} />
             <Route path="results" element={<ResultsPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="billing" element={<BillingPage />} />
@@ -46,7 +63,8 @@ export default function App() {
             <Route path="settings" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
     </ThemeProvider>

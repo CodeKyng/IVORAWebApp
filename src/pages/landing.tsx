@@ -1,10 +1,11 @@
-﻿import { useCallback } from "react"
+﻿import { useLocation } from "react-router-dom"
+import { useCallback, useEffect } from "react"
 import InkOrbitFeatures from "@/components/ui/ink-orbit-features"
 import Hero from "@/components/hero"
 import { Slider } from "@/components/ui/Slider"
 import { FaqAccordion } from "@/components/faq"
 import { PAYMENT_FREQUENCIES, PRICING_TIERS, PricingSection } from "@/components/ui/pricing-section"
-import { WordmarkFooter } from "@/components/ui/wordmark-footer"
+import { LandingFooter } from "@/components/landing-footer"
 import { useTheme } from "@/contexts/theme-context"
 
 const INTEGRATION_LOGOS = [
@@ -35,6 +36,10 @@ function logoSrc(slug: string) {
 }
 
 export default function LandingPage() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === "#pricing") document.getElementById("pricing")?.scrollIntoView()
+  }, [hash])
   const { darkMode, toggleTheme } = useTheme()
   const handleToggleDarkMode = useCallback(() => void toggleTheme(), [toggleTheme])
 
@@ -85,7 +90,7 @@ export default function LandingPage() {
       </section>
       <PricingSection title="Plans that grow with you" subtitle="Straightforward options for every stage of your business." frequencies={PAYMENT_FREQUENCIES} tiers={PRICING_TIERS} theme={darkMode ? "dark" : "light"} />
       <FaqAccordion data={defaultData} className="w-full" darkMode={darkMode} timestamp="Updated daily at 12:00 PM" />
-      <WordmarkFooter name="IVORA" legalName="IVORA" year={new Date().getFullYear()} description="Thoughtful tools and experiences, designed to help your business move forward." email="hello@ivora.com" status="Here to help" columns={[{ title: "Explore", links: [{ label: "Features", href: "#features" }, { label: "Pricing", href: "#pricing" }, { label: "FAQs", href: "#faq" }] }, { title: "Company", links: [{ label: "Contact", href: "mailto:hello@ivora.com" }] }, { title: "Legal", links: [{ label: "Privacy", href: "#privacy" }, { label: "Terms", href: "#terms" }] }]} />
+      <LandingFooter />
     </div>
   )
 }

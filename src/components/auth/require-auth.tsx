@@ -1,13 +1,13 @@
 import { Navigate, useLocation } from "react-router-dom"
 import { useAuth } from "@/contexts/auth-context"
-import { LazyLoading } from "@/components/ui/lazy-loading"
+import { Loader } from "@/components/ui/loader"
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
   const location = useLocation()
 
   if (loading) {
-    return <LazyLoading label="Checking your session" />
+    return <Loader label="Checking your session" />
   }
 
   if (!user) {

@@ -12,10 +12,12 @@ import { db } from "@/lib/firebase"
 import type { ConnectionProvider, ConnectionStatus, UserConnection } from "@/types/automation"
 
 function connectionsCol(userId: string) {
+  if (!db) throw new Error("Firestore is not configured.")
   return collection(db, "users", userId, "connections")
 }
 
 function connectionRef(userId: string, provider: ConnectionProvider) {
+  if (!db) throw new Error("Firestore is not configured.")
   return doc(db, "users", userId, "connections", provider)
 }
 

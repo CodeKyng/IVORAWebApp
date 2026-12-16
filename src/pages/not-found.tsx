@@ -1,8 +1,21 @@
-import { ArrowUpRight, House, Sparkles } from "lucide-react"
-import { Link } from "react-router-dom"
+import { ArrowUpRight, ArrowLeft, Sparkles } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 
+import { useAuth } from "@/contexts/auth-context"
+import { Loader } from "@/components/ui/loader"
+
 export default function NotFoundPage() {
+  const { user, loading } = useAuth()
+  const navigate = useNavigate()
+
+  function goBack() {
+    if (window.history.length > 1) navigate(-1)
+    else navigate("/", { replace: true })
+  }
+
+  if (loading) return <Loader label="Checking your session" />
+
   return (
     <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-5 py-16 text-foreground sm:px-8">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -27,15 +40,15 @@ export default function NotFoundPage() {
         <p className="mb-3 font-mono text-xs tracking-[0.24em] text-primary uppercase">Error 404 · Page not found</p>
         <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">This page isn&apos;t in the workflow.</h1>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-          The address may be outdated, or the page may have moved. You can head back to IVORA or jump to one of these sections.
+          The address may be outdated, or the page may have moved.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button render={<Link to="/" />} size="lg" className="gap-2">
-            <House className="size-4" /> Back to home
+          <Button onClick={goBack} size="lg" className="gap-2">
+            <ArrowLeft className="size-4" /> Go back
           </Button>
-          <Button render={<Link to="/#pricing" />} variant="outline" size="lg" className="gap-2">
-            Explore plans <ArrowUpRight className="size-4" />
+          <Button render={<Link to={user ? "/dashboard/settings" : "/"} />} variant="outline" size="lg" className="gap-2">
+            {user ? "Go to profile" : "Back to landing page"} <ArrowUpRight className="size-4" />
           </Button>
         </div>
 

@@ -9,7 +9,11 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read, write: if isOwner(userId);
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && (!('referredBy' in request.resource.data)
+        || (request.resource.data.referredBy is string && request.resource.data.referredBy != userId));
+      allow update: if isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['referredBy']);
 
       match /connections/{provider} {
         // Client may manage connection *status* in dev.
@@ -24,6 +28,12 @@ service cloud.firestore {
         && request.resource.data.userId == request.auth.uid
         && automationId == request.auth.uid + '_' + request.resource.data.productId;
       allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Billing writes one document per settled automation invoice using its unique ID.
+    match /referralPurchases/{invoiceId} {
+      allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
+      allow write: if false;
     }
 
     match /catalog/{productId} {

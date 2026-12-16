@@ -34,6 +34,9 @@ type AuthContextValue = {
   signOut: () => Promise<void>
 }
 
+import { referralFields } from "@/lib/referral-attribution"
+
+
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -81,9 +84,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signInWithGoogle() {
         if (!auth) throw new Error("Authentication is not configured. Add your Firebase settings to a local .env file.")
+        const signupUrl = window.location.href
         const result = await signInWithPopup(auth, new GoogleAuthProvider())
         if (db && getAdditionalUserInfo(result)?.isNewUser) {
           await setDoc(doc(db, "users", result.user.uid), {
+            ...referralFields(result.user.uid, signupUrl),
             uid: result.user.uid,
             email: result.user.email,
             displayName: result.user.displayName,
@@ -94,11 +99,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signUp(name, email, password, selectedGender) {
         if (!auth || !db) throw new Error("Authentication is not configured. Add your Firebase settings to a local .env file.")
+        const signupUrl = window.location.href
         const cred = await createUserWithEmailAndPassword(auth, email, password)
         if (name.trim()) {
           await updateProfile(cred.user, { displayName: name.trim() })
         }
         await setDoc(doc(db, "users", cred.user.uid), {
+          ...referralFields(cred.user.uid, signupUrl),
           uid: cred.user.uid,
           email: cred.user.email,
           displayName: name.trim() || null,

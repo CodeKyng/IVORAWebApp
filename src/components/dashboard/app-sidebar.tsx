@@ -1,5 +1,5 @@
 import { NavLink, Link } from "react-router-dom"
-import { LayoutGrid, Bot, Store, BarChart3, Settings, Users, CreditCard, HelpCircle, Sparkles, X, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react"
+import { LayoutGrid, Bot, Store, BarChart3, Settings, UsersRound, Users, CreditCard, HelpCircle, Sparkles, X, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,7 @@ const mainNav = [
   { to: "/dashboard/automations", label: "My Automations", icon: Bot, badge: "3" },
   { to: "/dashboard/marketplace", label: "Marketplace", icon: Store },
   { to: "/dashboard/results", label: "Results", icon: BarChart3, badge: "342" },
+  { to: "/dashboard/referrals", label: "Referrals", icon: UsersRound },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
 ]
 

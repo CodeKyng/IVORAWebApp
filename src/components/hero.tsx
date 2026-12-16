@@ -22,10 +22,10 @@ const CARDS: LayerCard[] = [
 ];
 
 const NAV_LINKS = [
-  { label: "Product", href: "#features" },
-  { label: "Solutions", href: "#integrations" },
-  { label: "Resources", href: "#faq" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Product", href: "/product" },
+  { label: "Solutions", href: "/solutions" },
+  { label: "Resources", href: "/resources" },
+  { label: "Pricing", href: "/#pricing" },
 ];
 const STATS = [
   { value: "10K+", label: "Active teams", path: "M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3.200 2.500 3.500 6" },
@@ -56,55 +56,9 @@ function useStackToggle() {
 
 export default function Hero({ darkMode, onToggleDarkMode }: { darkMode: boolean; onToggleDarkMode: () => void }) {
   const { open, containerProps, onButtonClick } = useStackToggle();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const onResize = () => { if (window.innerWidth > 900) setMenuOpen(false); };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [menuOpen]);
-
   return (
     <div className="syntra" data-theme={darkMode ? "dark" : "light"}>
-      <style>{css}</style>
-      <header>
-        <nav aria-label="Main">
-          <a className="logo" href="/" aria-label="IVORA home">
-            <img src="/logo.png" alt="IVORA" className="logo-img" />
-          </a>
-          <ul className="links">
-            {NAV_LINKS.map(({ label, href }) => (
-              <li key={label}><a href={href}>{label}</a></li>
-            ))}
-          </ul>
-          <div className="nav-right">
-            <button type="button" className="theme-toggle" onClick={onToggleDarkMode} aria-pressed={darkMode} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
-              {darkMode ? <Sun className="size-4" /> : <Moon className="size-4" />}
-            </button>
-            <a className="login" href="/login">Log in</a>
-            <a className="pill dark cta-desktop" href="/signup">Get Started <ArrowIcon /></a>
-            <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-nav" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((v) => !v)}>
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
-        </nav>
-        <div id="mobile-nav" className={`mobile-panel${menuOpen ? " open" : ""}`} hidden={!menuOpen}>
-          <ul className="mobile-links">
-            {NAV_LINKS.map(({ label, href }) => (
-              <li key={label}><a href={href} onClick={() => setMenuOpen(false)}>{label}</a></li>
-            ))}
-          </ul>
-          <div className="mobile-actions">
-            <a className="login" href="/login" onClick={() => setMenuOpen(false)}>Log in</a>
-            <a className="pill dark" href="/signup" onClick={() => setMenuOpen(false)}>Get Started <ArrowIcon /></a>
-          </div>
-        </div>
-      </header>
+      <LandingNav darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} />
       <main className="hero">
         <section>
           <h1>Build, automate and scale your workflows with <span>AI.</span></h1>
@@ -150,15 +104,72 @@ export default function Hero({ darkMode, onToggleDarkMode }: { darkMode: boolean
   );
 }
 
+export function LandingNav({ darkMode, onToggleDarkMode }: { darkMode: boolean; onToggleDarkMode: () => void }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onResize = () => { if (window.innerWidth > 900) setMenuOpen(false); };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
+
+  return (
+    <div className="syntra landing-nav" data-theme={darkMode ? "dark" : "light"}>
+      <style>{css}</style>
+      <header>
+        <nav aria-label="Main">
+          <a className="logo" href="/" aria-label="IVORA home">
+            <img src="/logo.png" alt="IVORA" className="logo-img" />
+          </a>
+          <ul className="links">
+            {NAV_LINKS.map(({ label, href }) => (
+              <li key={label}><a aria-current={window.location.pathname === href ? "page" : undefined} href={href}>{label}</a></li>
+            ))}
+          </ul>
+          <div className="nav-right">
+            <button type="button" className="theme-toggle" onClick={onToggleDarkMode} aria-pressed={darkMode} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}>
+              {darkMode ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </button>
+            <a className="login" href="/login">Log in</a>
+            <a className="pill dark cta-desktop" href="/signup">Get Started <ArrowIcon /></a>
+            <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-nav" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((v) => !v)}>
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
+        </nav>
+        <div id="mobile-nav" className={`mobile-panel${menuOpen ? " open" : ""}`} hidden={!menuOpen}>
+          <ul className="mobile-links">
+            {NAV_LINKS.map(({ label, href }) => (
+              <li key={label}><a aria-current={window.location.pathname === href ? "page" : undefined} href={href} onClick={() => setMenuOpen(false)}>{label}</a></li>
+            ))}
+          </ul>
+          <div className="mobile-actions">
+            <a className="login" href="/login" onClick={() => setMenuOpen(false)}>Log in</a>
+            <a className="pill dark" href="/signup" onClick={() => setMenuOpen(false)}>Get Started <ArrowIcon /></a>
+          </div>
+        </div>
+      </header>
+    </div>
+  )
+}
+
 const css = `
-.syntra {
+.syntra, .public-surface {
   --bg:#f7f6ff; --bg2:#ece9ff; --ink:#08072d; --mute:#716d8a; --line:#e2dff1; --card:#fff; --or:#5424f5; --or2:#3210d8;
   --l1:#fbfaff; --l2:#e9e5ff; --edge:#c9bfff; --shadow:rgba(38,20,110,.16); --lab:#aaa4c4;
   font-family: Inter, system-ui, sans-serif; background: linear-gradient(135deg, var(--bg) 0%, var(--bg) 54%, var(--bg2) 54%, var(--bg2) 100%); color: var(--ink); min-height: 100vh; overflow-x: hidden;
 }
+.syntra.landing-nav { min-height: 0; }
+.syntra a[aria-current="page"] { color: var(--or); text-decoration: underline; text-underline-offset: .3em; }
+.syntra[data-theme="dark"] a[aria-current="page"] { color: #b9a8ff; }
 .syntra * { box-sizing: border-box; margin: 0; }
 .syntra a { color: inherit; text-decoration: none; }
-.syntra[data-theme="dark"] {
+.syntra[data-theme="dark"], .public-surface[data-theme="dark"] {
   --bg:#0c0b20; --bg2:#171337; --ink:#f7f5ff; --mute:#aaa5c8; --line:#2c2850; --card:#15132f;
   --l1:#29234e; --l2:#1b1739; --edge:#100d2a; --shadow:rgba(0,0,0,.5); --lab:#5e587f;
 }

@@ -37,7 +37,7 @@ export function PricingSection({ title, subtitle, tiers, frequencies, theme = "l
       ref={containerRef}
       id="pricing"
       data-theme={theme}
-      className="ivora-pricing w-full"
+      className="ivora-pricing w-full scroll-mt-[4.5rem]"
       style={{
         "--pointer-x": pointer.x === null ? "50%" : `${pointer.x - (containerRef.current?.getBoundingClientRect().left ?? 0)}px`,
         "--pointer-y": pointer.y === null ? "50%" : `${pointer.y - (containerRef.current?.getBoundingClientRect().top ?? 0)}px`,
@@ -153,6 +153,7 @@ function PricingToggle({ frequencies, selected, onChange }: { frequencies: strin
 }
 
 function PricingCard({ tier, index, selectedFrequency }: { tier: PricingTier; index: number; selectedFrequency: string }) {
+  const [pressed, setPressed] = useState(false)
   const price = tier.price[selectedFrequency]
 
   const href = tier.name.toLowerCase() === "enterprise"
@@ -161,6 +162,11 @@ function PricingCard({ tier, index, selectedFrequency }: { tier: PricingTier; in
 
   return (
     <motion.article
+      data-pressed={pressed || undefined}
+      onPointerDown={event => { if (event.button === 0) setPressed(true) }}
+      onPointerUp={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
       initial={{ y: 36, opacity: 0 }}
       whileInView={{ y: 0, opacity: 1 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -257,6 +263,12 @@ const PRICING_CSS = `
 .ivora-pricing-confetti{position:absolute;inset:50% auto auto 50%;pointer-events:none}
 .ivora-pricing-confetti i{position:absolute;left:0;top:0;width:5px;height:8px;border-radius:1px;background:hsl(calc(var(--confetti-index)*30) 85% 62%);animation:pricing-confetti .75s ease-out both;transform:rotate(calc(var(--confetti-index)*30deg)) translateY(-7px);}
 @keyframes pricing-confetti{to{opacity:0;transform:rotate(calc(var(--confetti-index)*30deg)) translateY(-45px)}}
+.ivora-pricing-card{transition:translate .18s ease,scale .12s ease,box-shadow .18s ease}
+.ivora-pricing-card a::after{content:"";position:absolute;inset:0;border-radius:1rem}
+@media(hover:hover){.ivora-pricing .ivora-pricing-card:hover{translate:0 -5px;box-shadow:0 16px 38px -18px color-mix(in srgb,var(--primary) 60%,transparent)}}
+.ivora-pricing .ivora-pricing-card:is(:active,[data-pressed]){scale:.98;translate:0 0;transition-duration:0s}
+.ivora-pricing-card:focus-within{outline:2px solid var(--primary);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.ivora-pricing .ivora-pricing-card:is(:hover,:active,[data-pressed]){translate:none;scale:none}.ivora-pricing-card{transition:none}}
 @media(max-width:639px){.ivora-pricing-card.is-popular{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.ivora-pricing-confetti i{animation:none}.ivora-pricing-star{display:none}}
 `;

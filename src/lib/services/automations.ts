@@ -23,6 +23,7 @@ function automationId(userId: string, productId: string) {
 }
 
 function automationRef(userId: string, productId: string) {
+  if (!db) throw new Error("Firestore is not configured.")
   return doc(db, "userAutomations", automationId(userId, productId))
 }
 
@@ -61,6 +62,7 @@ export async function getUserAutomation(
 }
 
 export async function listUserAutomations(userId: string): Promise<UserAutomation[]> {
+  if (!db) throw new Error("Firestore is not configured.")
   const q = query(collection(db, "userAutomations"), where("userId", "==", userId))
   const snap = await getDocs(q)
   return snap.docs.map((d) => toUserAutomation(d.id, d.data()))
