@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /connections/{provider} {
+        // Client may manage connection *status* in dev.
+        // Production: only Cloud Functions should write accessToken / refreshToken.
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    match /userAutomations/{automationId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && automationId == request.auth.uid + '_' + request.resource.data.productId;
+      allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /catalog/{productId} {
+      allow read: if signedIn();
+      allow write: if false; // admin SDK / console only
+    }
+
+    match /executionLogs/{logId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false; // backend only
+    }
+  }
+}
