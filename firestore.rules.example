@@ -30,6 +30,14 @@ service cloud.firestore {
       allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
+    match /referralSignups/{buyerUid} {
+      allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
+      allow create: if isOwner(buyerUid)
+        && request.resource.data.keys().hasOnly(['referrerUid'])
+        && request.resource.data.referrerUid != buyerUid
+        && getAfter(/databases/$(database)/documents/users/$(buyerUid)).data.referredBy == request.resource.data.referrerUid;
+    }
+
     // Billing writes one document per settled automation invoice using its unique ID.
     match /referralPurchases/{invoiceId} {
       allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;

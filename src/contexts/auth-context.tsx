@@ -17,7 +17,7 @@ import {
   signOut as firebaseSignOut,
   type User,
 } from "firebase/auth"
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore"
+import { doc, getDoc, setDoc, writeBatch, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "@/lib/firebase"
 
 export type UserGender = "male" | "female"
@@ -36,6 +36,17 @@ type AuthContextValue = {
 
 import { referralFields } from "@/lib/referral-attribution"
 
+
+async function createSignupProfile(uid: string, signupUrl: string, profile: Record<string, unknown>) {
+  if (!db) throw new Error("Firestore is not configured.")
+  const attribution = referralFields(uid, signupUrl)
+  const batch = writeBatch(db)
+  batch.set(doc(db, "users", uid), { ...profile, ...attribution })
+  if (attribution.referredBy) {
+    batch.set(doc(db, "referralSignups", uid), { referrerUid: attribution.referredBy })
+  }
+  await batch.commit()
+}
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
@@ -87,8 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const signupUrl = window.location.href
         const result = await signInWithPopup(auth, new GoogleAuthProvider())
         if (db && getAdditionalUserInfo(result)?.isNewUser) {
-          await setDoc(doc(db, "users", result.user.uid), {
-            ...referralFields(result.user.uid, signupUrl),
+          await createSignupProfile(result.user.uid, signupUrl, {
             uid: result.user.uid,
             email: result.user.email,
             displayName: result.user.displayName,
@@ -104,8 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (name.trim()) {
           await updateProfile(cred.user, { displayName: name.trim() })
         }
-        await setDoc(doc(db, "users", cred.user.uid), {
-          ...referralFields(cred.user.uid, signupUrl),
+        await createSignupProfile(cred.user.uid, signupUrl, {
           uid: cred.user.uid,
           email: cred.user.email,
           displayName: name.trim() || null,

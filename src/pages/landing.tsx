@@ -1,4 +1,7 @@
-﻿import { useLocation } from "react-router-dom"
+﻿import { ArrowUpRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { useAuth } from "@/contexts/auth-context"
+import { Link, useLocation } from "react-router-dom"
 import { useCallback, useEffect } from "react"
 import InkOrbitFeatures from "@/components/ui/ink-orbit-features"
 import Hero from "@/components/hero"
@@ -36,6 +39,7 @@ function logoSrc(slug: string) {
 }
 
 export default function LandingPage() {
+  const { user } = useAuth()
   const { hash } = useLocation()
   useEffect(() => {
     if (hash === "#pricing") document.getElementById("pricing")?.scrollIntoView()
@@ -89,6 +93,22 @@ export default function LandingPage() {
         </Slider>
       </section>
       <PricingSection title="Plans that grow with you" subtitle="Straightforward options for every stage of your business." frequencies={PAYMENT_FREQUENCIES} tiers={PRICING_TIERS} theme={darkMode ? "dark" : "light"} />
+      <section id="referrals" aria-labelledby="referral-heading" className="border-y border-border bg-background px-5 py-14 text-foreground sm:py-20">
+        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-border bg-card md:grid-cols-[1fr_2fr]">
+          <div className="flex flex-col justify-center gap-2 bg-gradient-to-br from-violet-100 to-indigo-50 px-8 py-9 text-violet-950 dark:from-violet-950 dark:to-indigo-950 dark:text-violet-100 sm:p-12">
+            <span className="text-6xl font-semibold tracking-tighter sm:text-8xl">10%</span>
+            <span className="text-sm font-medium">Referral commission</span>
+          </div>
+          <div className="space-y-4 p-8 sm:p-12">
+            <h2 id="referral-heading" className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">Refer a client to IVORA</h2>
+            <p className="max-w-xl leading-relaxed text-muted-foreground">Share your personal link before your client signs up. When they use it to join IVORA, you earn 10% of each confirmed automation purchase they make.</p>
+            <p className="text-sm text-muted-foreground">Find your link and track your earnings under Referrals in your dashboard.</p>
+            <Button render={<Link to={user ? "/dashboard/referrals" : "/signup"} />} className="rounded-full">
+              {user ? "Open my referrals" : "Sign up to refer clients"} <ArrowUpRight aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      </section>
       <FaqAccordion data={defaultData} className="w-full" darkMode={darkMode} timestamp="Updated daily at 12:00 PM" />
       <LandingFooter />
     </div>

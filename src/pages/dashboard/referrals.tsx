@@ -1,6 +1,7 @@
+import { summarizeReferrals } from "@/lib/referral-metrics"
 import { useEffect, useRef, useState } from "react"
 import { collection, onSnapshot, query, where } from "firebase/firestore"
-import { Copy, Mail, ReceiptText } from "lucide-react"
+import { Copy, Mail, ReceiptText, Users, UserCheck, ShoppingBag, Banknote } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import { db } from "@/lib/firebase"
 import { AppHeader } from "@/components/dashboard/app-header"
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
-type Purchase = { id: string; automation: string; paidCents: number; commissionCents: number }
+type Purchase = { id: string; buyerUid?: string; automation: string; paidCents: number; commissionCents: number }
 const usd = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100)
 const commission = (paidCents: number) => Math.round(paidCents / 10)
 
@@ -17,22 +18,31 @@ export default function ReferralsPage() {
   const { user } = useAuth()
   const [purchases, setPurchases] = useState<Purchase[] | null>(null)
   const [error, setError] = useState(false)
+  const [signups, setSignups] = useState<number | null>(null)
+  const [signupError, setSignupError] = useState(false)
   const [feedback, setFeedback] = useState("")
   const input = useRef<HTMLInputElement>(null)
   const uid = user?.uid
   const link = uid ? new URL("/signup?ref=" + encodeURIComponent(uid), window.location.origin).href : ""
 
   useEffect(() => {
+    setSignups(null)
+    setSignupError(false)
     setPurchases(null)
     setError(false)
     if (!db || !uid) {
       setError(true)
+      setSignupError(true)
       return
     }
-    return onSnapshot(query(collection(db, "referralPurchases"), where("referrerUid", "==", uid)), snapshot => {
+    const unsubscribeSignups = onSnapshot(query(collection(db, "referralSignups"), where("referrerUid", "==", uid)), snapshot => {
+      setSignups(snapshot.size)
+      setSignupError(false)
+    }, () => setSignupError(true))
+    const unsubscribePurchases = onSnapshot(query(collection(db, "referralPurchases"), where("referrerUid", "==", uid)), snapshot => {
       const rows = snapshot.docs.map(doc => {
-        const { automation, paidCents, commissionCents } = doc.data()
-        return { id: doc.id, automation, paidCents, commissionCents: commissionCents ?? commission(paidCents) }
+        const { buyerUid, automation, paidCents, commissionCents } = doc.data()
+        return { id: doc.id, buyerUid, automation, paidCents, commissionCents: commissionCents ?? commission(paidCents) }
       })
       if (rows.some(row => typeof row.automation !== "string" || !Number.isSafeInteger(row.paidCents) || row.paidCents < 0 || !Number.isSafeInteger(row.commissionCents) || row.commissionCents < 0)) {
         setError(true)
@@ -41,6 +51,10 @@ export default function ReferralsPage() {
       setError(false)
       setPurchases(rows)
     }, () => setError(true))
+    return () => {
+      unsubscribeSignups()
+      unsubscribePurchases()
+    }
   }, [uid])
 
   async function copyLink() {
@@ -53,6 +67,15 @@ export default function ReferralsPage() {
       setFeedback("Select Copy from your browser menu to copy the link.")
     }
   }
+
+  const sales = error ? null : purchases
+  const counts = summarizeReferrals(signupError ? null : signups, sales)
+  const metrics = [
+    { label: "Referral signups", value: counts.signups, icon: Users },
+    { label: "Signups who purchased", value: counts.buyers, icon: UserCheck },
+    { label: "Confirmed purchases", value: counts.purchases, icon: ShoppingBag },
+    { label: "Referred sales", value: counts.salesCents === null ? null : usd(counts.salesCents), icon: Banknote },
+  ]
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -82,6 +105,16 @@ export default function ReferralsPage() {
               <p className="mt-3 text-sm text-white/55">From confirmed automation purchases</p>
             </div>
           </Card>
+          <section aria-label="Referral activity" className="grid gap-4 sm:grid-cols-2 lg:col-span-2 xl:grid-cols-4">
+            {metrics.map(({ label, value, icon: Icon }) => (
+              <Card key={label} className="gap-3 border-white/10 bg-[#181426] p-5 text-white">
+                <Icon aria-hidden="true" className="size-5 text-violet-300" />
+                <h2 className="text-sm text-white/65">{label}</h2>
+                <p className="text-3xl font-semibold tracking-tight tabular-nums">{value ?? "—"}</p>
+              </Card>
+            ))}
+            {signupError && <p role="alert" className="text-sm text-white/65 sm:col-span-2">Signup totals are unavailable. Refresh to try again.</p>}
+          </section>
           <Card className="border-white/10 bg-[#141120] p-6 text-white lg:col-span-2">
             <h2 className="text-lg font-semibold">Referred purchases</h2>
             {error ? <p role="alert">Purchase history is unavailable. Refresh to try again.</p> : !purchases ? <p role="status">Loading purchases…</p> : purchases.length === 0 ? (
