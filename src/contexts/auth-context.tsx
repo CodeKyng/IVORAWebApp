@@ -19,6 +19,7 @@ import {
 } from "firebase/auth"
 import { doc, getDoc, setDoc, writeBatch, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "@/lib/firebase"
+import { referralFields, signupUrlWithStoredRef } from "@/lib/referral-attribution"
 
 export type UserGender = "male" | "female"
 
@@ -34,16 +35,18 @@ type AuthContextValue = {
   signOut: () => Promise<void>
 }
 
-import { referralFields } from "@/lib/referral-attribution"
-
-
 async function createSignupProfile(uid: string, signupUrl: string, profile: Record<string, unknown>) {
   if (!db) throw new Error("Firestore is not configured.")
   const attribution = referralFields(uid, signupUrl)
   const batch = writeBatch(db)
   batch.set(doc(db, "users", uid), { ...profile, ...attribution })
   if (attribution.referredBy) {
-    batch.set(doc(db, "referralSignups", uid), { referrerUid: attribution.referredBy })
+    batch.set(doc(db, "referralSignups", uid), {
+      referrerUid: attribution.referredBy,
+      email: profile.email ?? null,
+      displayName: profile.displayName ?? null,
+      createdAt: serverTimestamp(),
+    })
   }
   await batch.commit()
 }
@@ -71,7 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (next && db) {
         try {
           const profile = await getDoc(doc(db, "users", next.uid))
-          profileGender = String(profile.data()?.gender ?? "").toLowerCase() === "female" ? "female" : "male"
+          profileGender =
+            String(profile.data()?.gender ?? "").toLowerCase() === "female" ? "female" : "male"
         } catch {
           profileGender = "male"
         }
@@ -90,12 +94,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       gender,
       loading,
       async signIn(email, password) {
-        if (!auth) throw new Error("Authentication is not configured. Add your Firebase settings to a local .env file.")
+        if (!auth)
+          throw new Error(
+            "Authentication is not configured. Add your Firebase settings to a local .env file.",
+          )
         await signInWithEmailAndPassword(auth, email, password)
       },
       async signInWithGoogle() {
-        if (!auth) throw new Error("Authentication is not configured. Add your Firebase settings to a local .env file.")
-        const signupUrl = window.location.href
+        if (!auth)
+          throw new Error(
+            "Authentication is not configured. Add your Firebase settings to a local .env file.",
+          )
+        const signupUrl = signupUrlWithStoredRef(window.location.href)
         const result = await signInWithPopup(auth, new GoogleAuthProvider())
         if (db && getAdditionalUserInfo(result)?.isNewUser) {
           await createSignupProfile(result.user.uid, signupUrl, {
@@ -108,8 +118,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
       async signUp(name, email, password, selectedGender) {
-        if (!auth || !db) throw new Error("Authentication is not configured. Add your Firebase settings to a local .env file.")
-        const signupUrl = window.location.href
+        if (!auth || !db)
+          throw new Error(
+            "Authentication is not configured. Add your Firebase settings to a local .env file.",
+          )
+        const signupUrl = signupUrlWithStoredRef(window.location.href)
         const cred = await createUserWithEmailAndPassword(auth, email, password)
         if (name.trim()) {
           await updateProfile(cred.user, { displayName: name.trim() })
@@ -123,7 +136,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
       },
       async updateAvatarGender(nextGender) {
-        if (!user || !db) throw new Error("Could not save the avatar preference. Please sign in again.")
+        if (!user || !db)
+          throw new Error("Could not save the avatar preference. Please sign in again.")
         await setDoc(doc(db, "users", user.uid), { gender: nextGender }, { merge: true })
         setGender(nextGender)
       },
@@ -135,7 +149,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfileRevision((revision) => revision + 1)
       },
       async signOut() {
-        if (!auth) throw new Error("Authentication is not configured. Add your Firebase settings to a local .env file.")
+        if (!auth)
+          throw new Error(
+            "Authentication is not configured. Add your Firebase settings to a local .env file.",
+          )
         await firebaseSignOut(auth)
       },
     }),
