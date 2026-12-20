@@ -12,6 +12,7 @@ import {
 import { db } from "@/lib/firebase"
 import { getProduct } from "@/data/catalog"
 import { getConnectionStatusMap } from "@/lib/services/connections"
+import { recordReferralPurchaseOnActivation } from "@/lib/services/referrals"
 import type {
   AutomationStatus,
   CatalogProduct,
@@ -120,7 +121,19 @@ export async function activateAutomation(
     updatedAtServer: serverTimestamp(),
   }
 
+  // Credit referrer only on first activation of this product (not pause → resume).
+  const isFirstActivationOfProduct = !existing
+
   await setDoc(automationRef(userId, productId), { ...payload, automationId: id }, { merge: true })
+
+  if (isFirstActivationOfProduct) {
+    try {
+      await recordReferralPurchaseOnActivation(userId, product)
+    } catch {
+      // Activation must still succeed if referral write fails (rules / offline).
+    }
+  }
+
   const automation = await getUserAutomation(userId, productId)
   return { ok: true, automation: automation! }
 }
