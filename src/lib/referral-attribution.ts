@@ -1,58 +1,91 @@
 /**
- * Read `?ref=` from the current signup URL and return Firestore profile fields.
- * Rejects self-referrals and invalid codes.
+ * Referral attribution helpers.
+ *
+ * 1. Capture `?ref=` early (any route) into sessionStorage.
+ * 2. On signup, resolve referrer from URL or stored value.
+ * 3. Write users.referredBy + referralSignups/{newUid} = { referrerUid }.
  */
-export function referralFields(uid: string, signupUrl: string): { referredBy?: string } {
-  try {
-    const ref = new URL(signupUrl).searchParams.get("ref")
-    if (!ref || ref === uid) return {}
-    if (!/^[A-Za-z0-9_-]{1,128}$/.test(ref)) return {}
-    return { referredBy: ref }
-  } catch {
-    return {}
-  }
-}
 
-/** Build a shareable signup URL for a referrer. */
-export function buildReferralLink(referrerUid: string, origin = window.location.origin): string {
-  const url = new URL("/signup", origin)
-  url.searchParams.set("ref", referrerUid)
-  return url.href
-}
-
-/** Persist ref from the landing/signup URL so Google OAuth still attributes correctly. */
 const STORAGE_KEY = "ivora_referral_ref"
+const REF_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 
-export function captureReferralFromLocation(href = window.location.href): void {
+function isValidRef(ref: string | null | undefined): ref is string {
+  return typeof ref === "string" && REF_PATTERN.test(ref)
+}
+
+function readRefFromHref(href: string): string | null {
   try {
     const ref = new URL(href).searchParams.get("ref")
-    if (ref && /^[A-Za-z0-9_-]{1,128}$/.test(ref)) {
-      sessionStorage.setItem(STORAGE_KEY, ref)
-    }
-  } catch {
-    /* ignore */
-  }
-}
-
-export function consumeStoredReferralRef(): string | null {
-  try {
-    const ref = sessionStorage.getItem(STORAGE_KEY)
-    if (ref) sessionStorage.removeItem(STORAGE_KEY)
-    return ref
+    return isValidRef(ref) ? ref : null
   } catch {
     return null
   }
 }
 
-export function signupUrlWithStoredRef(href = window.location.href): string {
+function readStoredRef(): string | null {
+  try {
+    const ref = sessionStorage.getItem(STORAGE_KEY)
+    return isValidRef(ref) ? ref : null
+  } catch {
+    return null
+  }
+}
+
+function writeStoredRef(ref: string): void {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, ref)
+  } catch {
+    /* private mode */
+  }
+}
+
+/** Persist `?ref=` from the current URL so OAuth and route changes keep attribution. */
+export function captureReferralFromLocation(
+  href = typeof window !== "undefined" ? window.location.href : "",
+): void {
+  const ref = readRefFromHref(href)
+  if (ref) writeStoredRef(ref)
+}
+
+/**
+ * Resolve the referrer uid for a new account.
+ * Prefers URL `?ref=`, falls back to sessionStorage (survives Google popup).
+ */
+export function referralFields(uid: string, signupUrl: string): { referredBy?: string } {
+  const fromUrl = readRefFromHref(signupUrl)
+  const fromStore = readStoredRef()
+  const ref = fromUrl || fromStore
+  if (!ref || ref === uid) return {}
+  return { referredBy: ref }
+}
+
+/** Clear stored ref after a successful attributed signup. */
+export function clearStoredReferralRef(): void {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Build a shareable signup URL for a referrer. */
+export function buildReferralLink(
+  referrerUid: string,
+  origin = typeof window !== "undefined" ? window.location.origin : "",
+): string {
+  const url = new URL("/signup", origin || "https://ivora.app")
+  url.searchParams.set("ref", referrerUid)
+  return url.href
+}
+
+/**
+ * Ensure the URL passed into referralFields still carries the stored ref.
+ */
+export function signupUrlWithStoredRef(
+  href = typeof window !== "undefined" ? window.location.href : "",
+): string {
   captureReferralFromLocation(href)
-  const stored = (() => {
-    try {
-      return sessionStorage.getItem(STORAGE_KEY)
-    } catch {
-      return null
-    }
-  })()
+  const stored = readStoredRef()
   if (!stored) return href
   try {
     const url = new URL(href)
@@ -61,4 +94,8 @@ export function signupUrlWithStoredRef(href = window.location.href): string {
   } catch {
     return href
   }
+}
+
+export function peekStoredReferralRef(): string | null {
+  return readStoredRef()
 }
