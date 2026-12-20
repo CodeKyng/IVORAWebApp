@@ -10,14 +10,14 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if isOwner(userId);
-      allow create: if isOwner(userId) && (!('referredBy' in request.resource.data)
-        || (request.resource.data.referredBy is string && request.resource.data.referredBy != userId));
+      allow create: if isOwner(userId)
+        && (!('referredBy' in request.resource.data)
+          || (request.resource.data.referredBy is string
+              && request.resource.data.referredBy != userId));
       allow update: if isOwner(userId)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['referredBy']);
 
       match /connections/{provider} {
-        // Client may manage connection *status* in dev.
-        // Production: only Cloud Functions should write accessToken / refreshToken.
         allow read, write: if isOwner(userId);
       }
     }
@@ -30,28 +30,47 @@ service cloud.firestore {
       allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
-    match /referralSignups/{buyerUid} {
-      allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
-      allow create: if isOwner(buyerUid)
-        && request.resource.data.keys().hasOnly(['referrerUid'])
-        && request.resource.data.referrerUid != buyerUid
-        && getAfter(/databases/$(database)/documents/users/$(buyerUid)).data.referredBy == request.resource.data.referrerUid;
-    }
-
-    // Billing writes one document per settled automation invoice using its unique ID.
-    match /referralPurchases/{invoiceId} {
-      allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
+    match /catalog/{productId} {
+      allow read: if signedIn();
       allow write: if false;
     }
 
-    match /catalog/{productId} {
-      allow read: if signedIn();
-      allow write: if false; // admin SDK / console only
+    // Doc id = new user's uid.
+    // Prefer { referrerUid } only; optional email/displayName/createdAt allowed.
+    match /referralSignups/{buyerUid} {
+      allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
+      allow create: if isOwner(buyerUid)
+        && request.resource.data.referrerUid is string
+        && request.resource.data.referrerUid != buyerUid
+        && request.resource.data.keys().hasAll(['referrerUid'])
+        && request.resource.data.keys().hasOnly(['referrerUid', 'email', 'displayName', 'createdAt'])
+        && getAfter(/databases/$(database)/documents/users/$(buyerUid)).data.referredBy
+             == request.resource.data.referrerUid;
+      allow update, delete: if false;
+    }
+
+    // One doc per buyer+product (id = buyerUid_productId).
+    // Buyer may create on first catalog activation until billing webhooks exist.
+    match /referralPurchases/{purchaseId} {
+      allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.referrerUid is string
+        && request.resource.data.referrerUid != request.auth.uid
+        && request.resource.data.paidCents is int
+        && request.resource.data.paidCents > 0
+        && request.resource.data.commissionCents is int
+        && request.resource.data.automation is string
+        && request.resource.data.productId is string
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referredBy
+             == request.resource.data.referrerUid
+        && purchaseId == request.auth.uid + '_' + request.resource.data.productId;
+      allow update, delete: if false;
     }
 
     match /executionLogs/{logId} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
-      allow write: if false; // backend only
+      allow write: if false;
     }
   }
 }
