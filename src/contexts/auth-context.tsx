@@ -19,7 +19,11 @@ import {
 } from "firebase/auth"
 import { doc, getDoc, setDoc, writeBatch, serverTimestamp } from "firebase/firestore"
 import { auth, db } from "@/lib/firebase"
-import { referralFields, signupUrlWithStoredRef } from "@/lib/referral-attribution"
+import {
+  clearStoredReferralRef,
+  referralFields,
+  signupUrlWithStoredRef,
+} from "@/lib/referral-attribution"
 
 export type UserGender = "male" | "female"
 
@@ -35,6 +39,11 @@ type AuthContextValue = {
   signOut: () => Promise<void>
 }
 
+/**
+ * Create users/{uid} and, when attributed, referralSignups/{uid}.
+ * referralSignups must include referrerUid; optional email/displayName/createdAt
+ * are allowed by the published rules in firestore.rules.example.
+ */
 async function createSignupProfile(uid: string, signupUrl: string, profile: Record<string, unknown>) {
   if (!db) throw new Error("Firestore is not configured.")
   const attribution = referralFields(uid, signupUrl)
@@ -48,7 +57,29 @@ async function createSignupProfile(uid: string, signupUrl: string, profile: Reco
       createdAt: serverTimestamp(),
     })
   }
-  await batch.commit()
+  try {
+    await batch.commit()
+  } catch {
+    // Fallback if rules temporarily reject optional fields: minimal signup doc.
+    await setDoc(doc(db, "users", uid), { ...profile, ...attribution }, { merge: true })
+    if (attribution.referredBy) {
+      try {
+        await setDoc(doc(db, "referralSignups", uid), {
+          referrerUid: attribution.referredBy,
+          email: profile.email ?? null,
+          displayName: profile.displayName ?? null,
+          createdAt: serverTimestamp(),
+        })
+      } catch {
+        await setDoc(doc(db, "referralSignups", uid), {
+          referrerUid: attribution.referredBy,
+        })
+      }
+    } else {
+      throw new Error("Could not create user profile.")
+    }
+  }
+  if (attribution.referredBy) clearStoredReferralRef()
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
