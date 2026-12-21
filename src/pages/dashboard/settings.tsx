@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { ArrowUpRight, Camera, Check, CreditCard, FileSpreadsheet, Mail, ShieldCheck, Users } from "lucide-react"
 import { Link } from "react-router-dom"
 import { AppHeader } from "@/components/dashboard/app-header"
@@ -14,6 +14,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth, type UserGender } from "@/contexts/auth-context"
 import { getUserDisplayName, getUserInitials } from "@/lib/user-profile"
+import { useUserAutomations } from "@/hooks/useUserAutomations"
+import { useConnections } from "@/hooks/useConnections"
 
 type NotificationPreferences = {
   automationAlerts: boolean
@@ -41,6 +43,9 @@ function getSavedNotifications(): NotificationPreferences {
 
 export default function SettingsPage() {
   const { user, gender, updateAvatarGender, updateDisplayName } = useAuth()
+  const { automations, loading: automationsLoading } = useUserAutomations()
+  const { isConnected } = useConnections()
+  const totalRuns = automations.reduce((s, a) => s + (a.stats?.totalRuns ?? 0), 0)
   const userName = getUserDisplayName(user)
   const userInitials = getUserInitials(userName)
   const [name, setName] = useState(userName)
@@ -142,19 +147,19 @@ export default function SettingsPage() {
               <Card className="border-white/8 bg-[#12101f] text-white shadow-none">
                 <CardHeader className="flex flex-row items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-medium tracking-wide text-white/45 uppercase">Current plan</p>
+                    <p className="text-[10px] font-medium tracking-wide text-white/45 uppercase">Workspace</p>
                     <div className="mt-2 flex items-center gap-2">
-                      <CardTitle className="text-xl">IVORA Pro</CardTitle>
-                      <Badge className="bg-violet-500/20 text-[10px] text-violet-200">PRO</Badge>
+                      <CardTitle className="text-xl">Usage</CardTitle>
+                      <Badge className="bg-white/10 text-[10px] text-white/70">Live</Badge>
                     </div>
                   </div>
-                  <p className="text-2xl font-semibold tabular-nums">$79<span className="text-sm font-normal text-white/45">/mo</span></p>
+                  <p className="text-sm text-white/50">Plan not configured</p>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div>
-                    <div className="mb-2 flex justify-between gap-3 text-xs text-white/55"><span>Monthly runs</span><span>7,420 / 10,000</span></div>
-                    <Progress value={74} className="h-2 bg-white/10" />
-                    <p className="mt-2 text-xs text-white/40">2,580 runs remaining this cycle</p>
+                    <div className="mb-2 flex justify-between gap-3 text-xs text-white/55"><span>Recorded runs</span><span className="tabular-nums">{automationsLoading ? "…" : totalRuns.toLocaleString()}</span></div>
+                    <Progress value={totalRuns > 0 ? 100 : 0} className="h-2 bg-white/10" />
+                    <p className="mt-2 text-xs text-white/40">{totalRuns === 0 ? "No runs yet" : "From your activated automations"}</p>
                   </div>
                   <div>
                     <div className="mb-3 flex items-center justify-between">
@@ -162,8 +167,8 @@ export default function SettingsPage() {
                       <Link to="/dashboard/settings" className="text-xs text-violet-300 hover:underline">Manage</Link>
                     </div>
                     <div className="space-y-2">
-                      <AccountSummary icon={<Camera className="size-4" />} name="Instagram" detail="@ivora.ai" />
-                      <AccountSummary icon={<Mail className="size-4" />} name="Gmail" detail={user?.email ?? "Not connected"} />
+                      <AccountSummary icon={<Camera className="size-4" />} name="Instagram" detail="Not connected" />
+                      <AccountSummary icon={<Mail className="size-4" />} name="Gmail" detail={isConnected("gmail") ? (user?.email ?? "Connected") : "Not connected"} connected={isConnected("gmail")} />
                     </div>
                   </div>
                 </CardContent>
@@ -185,12 +190,12 @@ export default function SettingsPage() {
               </Button>
             </div>
             <div className="grid gap-3 lg:grid-cols-2">
-              <IntegrationCard icon={<Camera className="size-5" />} name="Instagram" detail="@ivora.ai" connected />
-              <IntegrationCard icon={<Mail className="size-5" />} name="Gmail" detail={user?.email ?? "Google account"} connected />
+              <IntegrationCard icon={<Camera className="size-5" />} name="Instagram" detail="Not available" />
+              <IntegrationCard icon={<Mail className="size-5" />} name="Gmail" detail={isConnected("gmail") ? (user?.email ?? "Connected") : "Not connected"} connected={isConnected("gmail")} />
               <IntegrationCard icon={<FileSpreadsheet className="size-5" />} name="Google Sheets" detail="Not connected" />
               <IntegrationCard icon={<Users className="size-5" />} name="LinkedIn" detail="Not connected" />
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">Integration availability depends on your tools and workflow. Contact IVORA to configure a connection.</p>
+            <p className="mt-4 text-xs text-muted-foreground">Gmail and Slack connect status come from your workspace. Other integrations need setup with IVORA.</p>
           </TabsContent>
 
           <TabsContent value="billing">
@@ -198,17 +203,17 @@ export default function SettingsPage() {
               <Card className="border-white/8 bg-[#12101f] text-white shadow-none xl:col-span-3">
                 <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
                   <div>
-                    <CardDescription className="text-white/45">Current plan</CardDescription>
-                    <CardTitle className="mt-2 text-2xl">IVORA Pro</CardTitle>
-                    <p className="mt-2 text-sm text-white/55">Advanced analytics, team workflows, and dedicated support.</p>
+                    <CardDescription className="text-white/45">Workspace usage</CardDescription>
+                    <CardTitle className="mt-2 text-2xl">Automation runs</CardTitle>
+                    <p className="mt-2 text-sm text-white/55">Totals from your activated automations.</p>
                   </div>
-                  <p className="text-2xl font-semibold">$79<span className="text-sm font-normal text-white/45">/month</span></p>
+                  <p className="text-sm text-white/50">Plan not configured</p>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
-                    <div className="mb-2 flex justify-between gap-3 text-sm"><span>Monthly runs</span><span className="text-white/55">7,420 / 10,000</span></div>
-                    <Progress value={74} className="h-2 bg-white/10" />
-                    <p className="mt-2 text-xs text-white/45">2,580 runs remaining this cycle</p>
+                    <div className="mb-2 flex justify-between gap-3 text-sm"><span>Recorded runs</span><span className="tabular-nums text-white/55">{automationsLoading ? "…" : totalRuns.toLocaleString()}</span></div>
+                    <Progress value={totalRuns > 0 ? 100 : 0} className="h-2 bg-white/10" />
+                    <p className="mt-2 text-xs text-white/45">{totalRuns === 0 ? "No runs yet" : "Updates when automations report stats"}</p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <PlanFeature icon={<Users className="size-4" />} label="Team management" />
@@ -276,12 +281,16 @@ export default function SettingsPage() {
   )
 }
 
-function AccountSummary({ icon, name, detail }: { icon: React.ReactNode; name: string; detail: string }) {
+function AccountSummary({ icon, name, detail, connected = false }: { icon: React.ReactNode; name: string; detail: string; connected?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-xl border border-white/5 px-3 py-2.5">
       <span className="text-violet-300">{icon}</span>
       <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{name}</span><span className="block truncate text-xs text-white/45">{detail}</span></span>
-      <Badge variant="success" className="text-[10px]">Connected</Badge>
+      {connected ? (
+        <Badge variant="success" className="text-[10px]">Connected</Badge>
+      ) : (
+        <Badge variant="outline" className="border-white/10 text-[10px] text-white/50">Not connected</Badge>
+      )}
     </div>
   )
 }
@@ -308,8 +317,11 @@ function PlanFeature({ icon, label }: { icon: React.ReactNode; label: string }) 
 
 function NotificationSetting({ title, description, checked, onCheckedChange }: { title: string; description: string; checked: boolean; onCheckedChange: (value: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between gap-5 py-4 first:pt-0 last:pb-0">
-      <div className="min-w-0"><p className="text-sm font-medium">{title}</p><p className="mt-1 text-xs leading-relaxed text-white/45">{description}</p></div>
+    <div className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{title}</p>
+        <p className="mt-1 text-xs text-white/45">{description}</p>
+      </div>
       <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={title} />
     </div>
   )
