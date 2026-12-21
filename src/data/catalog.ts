@@ -2,8 +2,7 @@ import type { CatalogProduct } from "@/types/automation"
 import { N8N_WEBHOOKS } from "@/lib/n8n"
 
 /**
- * Product catalog (Option A: shared n8n workflows).
- * Only products with a live webhookUrl are active in the marketplace.
+ * Live catalog only. Products ship when their n8n webhook is production-ready.
  */
 export const catalogProducts: CatalogProduct[] = [
   {
@@ -19,23 +18,20 @@ export const catalogProducts: CatalogProduct[] = [
     priceMonthly: 79,
     badge: "Live",
     integrations: ["Gmail", "Slack", "Notion"],
-    rating: 5.0,
-    reviews: "3.1k",
-    runsLabel: "21k",
     configSchema: [
       {
         key: "knowledgeBaseUrl",
         label: "Help center / Notion URL",
         type: "text",
         required: true,
-        placeholder: "https://help.yourcompany.com",
+        placeholder: "https://help.example.org",
       },
       {
         key: "escalationChannel",
         label: "Human escalation Slack channel",
         type: "channel",
         required: true,
-        placeholder: "#support-escalations",
+        placeholder: "#support",
       },
       {
         key: "autoReply",
@@ -48,7 +44,7 @@ export const catalogProducts: CatalogProduct[] = [
         label: "Support inbox address",
         type: "text",
         required: true,
-        placeholder: "support@yourcompany.com",
+        placeholder: "support@example.org",
         helpText: "Incoming mail to this address is handled by the automation.",
       },
     ],
