@@ -36,6 +36,10 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.")
+      return
+    }
     setPending(true)
     try {
       await signUp(name, email.trim(), password, gender)
@@ -61,7 +65,7 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
           <Input
             id="name"
             type="text"
-            placeholder="Alex Morgan"
+            placeholder="Your name"
             autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -73,7 +77,7 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
           <Input
             id="email"
             type="email"
-            placeholder="m@example.com"
+            placeholder="you@email.com"
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -88,7 +92,7 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={8}
           />
         </div>
         <div className="grid gap-2">
@@ -119,7 +123,7 @@ export function SignupForm({ className, ...props }: React.ComponentPropsWithoutR
       <div className="text-center text-sm">
         Already have an account?{" "}
         <Link to="/login" className="underline underline-offset-4">
-          Login
+          Log in
         </Link>
       </div>
     </form>
