@@ -57,9 +57,6 @@ export interface CatalogProduct {
   priceMonthly: number
   badge?: string
   integrations: string[]
-  rating?: number
-  reviews?: string
-  runsLabel?: string
 }
 
 export type ConfigFieldType = "text" | "textarea" | "select" | "multiselect" | "boolean" | "channel"
