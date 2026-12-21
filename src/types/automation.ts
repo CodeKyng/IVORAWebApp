@@ -49,8 +49,10 @@ export interface CatalogProduct {
   requiredConnections: ConnectionProvider[]
   /** JSON-ish schema describing config form fields */
   configSchema: ConfigField[]
-  /** Shared n8n workflow ID (same for all users on Option A) */
+  /** Shared n8n workflow ID / path slug (Option A) */
   workflowId: string
+  /** Production n8n Cloud webhook URL — set when the workflow is live */
+  webhookUrl?: string
   isActive: boolean
   priceMonthly: number
   badge?: string
@@ -81,7 +83,7 @@ export interface UserAutomation {
   status: AutomationStatus
   config: Record<string, unknown>
   workflowId: string
-  connections: Partial<Record<ConnectionProvider, boolean>>
+  connections: Partial<Record<ConnectionProvider, true>>
   activatedAt?: number
   pausedAt?: number
   lastRunAt?: number
@@ -95,17 +97,4 @@ export interface UserAutomation {
   }
   createdAt: number
   updatedAt: number
-}
-
-export interface ExecutionLog {
-  logId: string
-  userId: string
-  automationId: string
-  productId: string
-  status: "success" | "failed" | "running"
-  startedAt: number
-  finishedAt?: number
-  durationMs?: number
-  errorMessage?: string
-  summary?: string
 }
