@@ -21,6 +21,10 @@ function connectionRef(userId: string, provider: ConnectionProvider) {
   return doc(db, "users", userId, "connections", provider)
 }
 
+/**
+ * Map Firestore → client model. OAuth tokens are never exposed to the browser UI layer
+ * even if a legacy document still contains them.
+ */
 function fromFirestore(data: Record<string, unknown>, provider: ConnectionProvider): UserConnection {
   const connectedAt = data.connectedAt
   const lastRefreshedAt = data.lastRefreshedAt
@@ -28,8 +32,8 @@ function fromFirestore(data: Record<string, unknown>, provider: ConnectionProvid
     provider,
     accountEmail: data.accountEmail as string | undefined,
     accountName: data.accountName as string | undefined,
-    accessToken: data.accessToken as string | undefined,
-    refreshToken: data.refreshToken as string | undefined,
+    accessToken: undefined,
+    refreshToken: undefined,
     expiry: typeof data.expiry === "number" ? data.expiry : undefined,
     scopes: (data.scopes as string[]) || [],
     status: (data.status as ConnectionStatus) || "pending",
@@ -65,10 +69,8 @@ export async function getConnection(
 }
 
 /**
- * Upsert a connection document.
- * Production: OAuth tokens must be written only by a trusted backend (Cloud Function)
- * after the real OAuth callback, and encrypted with KMS / Secret Manager.
- * This client helper is for scaffolding + status updates.
+ * Client-safe connection upsert. Never writes accessToken / refreshToken.
+ * Production OAuth must use a Cloud Function + encrypted secret storage.
  */
 export async function upsertConnection(
   userId: string,
@@ -88,9 +90,6 @@ export async function upsertConnection(
 
   if (partial.accountEmail !== undefined) payload.accountEmail = partial.accountEmail
   if (partial.accountName !== undefined) payload.accountName = partial.accountName
-  if (partial.accessToken !== undefined) payload.accessToken = partial.accessToken
-  if (partial.refreshToken !== undefined) payload.refreshToken = partial.refreshToken
-  if (partial.expiry !== undefined) payload.expiry = partial.expiry
   if (partial.lastError !== undefined) payload.lastError = partial.lastError
   if (partial.metadata !== undefined) payload.metadata = partial.metadata
   if (partial.lastRefreshedAt !== undefined) payload.lastRefreshedAt = partial.lastRefreshedAt
@@ -105,14 +104,17 @@ export async function upsertConnection(
 }
 
 /**
- * Mark a provider as connected for UI/dev without real OAuth.
- * Replace with real OAuth callback handler before production.
+ * DEV-ONLY: mark a provider connected without OAuth.
+ * Throws outside Vite dev mode so production builds cannot spoof connections.
  */
 export async function markConnectedForDev(
   userId: string,
   provider: ConnectionProvider,
   accountEmail?: string,
 ): Promise<UserConnection> {
+  if (!import.meta.env.DEV) {
+    throw new Error("OAuth is required in production. Dev connection bypass is disabled.")
+  }
   return upsertConnection(userId, provider, {
     status: "active",
     accountEmail: accountEmail || (provider === "gmail" ? "user@gmail.com" : undefined),
@@ -122,8 +124,6 @@ export async function markConnectedForDev(
         ? ["https://www.googleapis.com/auth/gmail.readonly"]
         : ["channels:read", "chat:write"],
     lastRefreshedAt: Date.now(),
-    accessToken: undefined,
-    refreshToken: undefined,
   })
 }
 
