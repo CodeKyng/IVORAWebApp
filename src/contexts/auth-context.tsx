@@ -60,7 +60,6 @@ async function createSignupProfile(uid: string, signupUrl: string, profile: Reco
   try {
     await batch.commit()
   } catch {
-    // Fallback if rules temporarily reject optional fields: minimal signup doc.
     await setDoc(doc(db, "users", uid), { ...profile, ...attribution }, { merge: true })
     if (attribution.referredBy) {
       try {
@@ -153,6 +152,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           throw new Error(
             "Authentication is not configured. Add your Firebase settings to a local .env file.",
           )
+        if (password.length < 8) {
+          throw new Error("Password must be at least 8 characters.")
+        }
         const signupUrl = signupUrlWithStoredRef(window.location.href)
         const cred = await createUserWithEmailAndPassword(auth, email, password)
         if (name.trim()) {
