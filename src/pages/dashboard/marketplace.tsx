@@ -8,7 +8,7 @@ import { catalogProducts, listCatalog } from "@/data/catalog"
 import { ActivateDialog } from "@/components/automations/activate-dialog"
 import { useUserAutomations } from "@/hooks/useUserAutomations"
 import type { CatalogProduct } from "@/types/automation"
-import { Search, Star, Heart, Zap } from "lucide-react"
+import { Search, Heart, Zap } from "lucide-react"
 
 const categories = ["All", "Lead Gen", "Social Media", "Sales", "Content", "Support", "Ops"] as const
 
@@ -39,7 +39,7 @@ export default function MarketplacePage() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search bots, templates, integrations..."
+            placeholder="Search automations, integrations…"
             className="h-9 border-white/10 bg-white/5 pl-9 text-white placeholder:text-white/40"
           />
         </div>
@@ -96,14 +96,12 @@ export default function MarketplacePage() {
                     ))}
                   </div>
                   <div className="flex items-center gap-2 text-xs text-white/50">
-                    {bot.rating != null && (
-                      <span className="inline-flex items-center gap-0.5 text-amber-300">
-                        <Star className="size-3 fill-current" />
-                        {bot.rating}
-                      </span>
+                    {bot.webhookUrl ? (
+                      <span className="text-emerald-300">Live webhook</span>
+                    ) : (
+                      <span className="text-white/40">Coming soon</span>
                     )}
-                    {bot.reviews && <span>({bot.reviews})</span>}
-                    {bot.runsLabel && <span className="ml-auto">{bot.runsLabel} runs/mo</span>}
+                    <span className="ml-auto tabular-nums">{bot.requiredConnections.join(" · ")}</span>
                   </div>
                   <div className="flex items-center justify-between border-t border-white/5 pt-3">
                     <p className="text-lg font-semibold">
@@ -138,7 +136,8 @@ export default function MarketplacePage() {
           <p className="text-center text-sm text-white/45">No products match your filters.</p>
         )}
         <p className="text-center text-[11px] text-white/30">
-          {catalogProducts.length} catalog products · Option A shared workflows
+          {catalogProducts.filter((p) => p.isActive).length} live product
+          {catalogProducts.filter((p) => p.isActive).length === 1 ? "" : "s"} · Option A shared workflows
         </p>
       </main>
 
