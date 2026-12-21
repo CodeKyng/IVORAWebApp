@@ -8,17 +8,34 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == userId;
     }
 
+    // Client must never write OAuth secrets. Tokens only via Admin SDK / Cloud Functions.
+    function connectionClientSafeKeys() {
+      return request.resource.data.keys().hasOnly([
+        'provider', 'status', 'scopes', 'accountEmail', 'accountName',
+        'connectedAt', 'lastRefreshedAt', 'lastError', 'metadata', 'updatedAt'
+      ]);
+    }
+
     match /users/{userId} {
       allow read: if isOwner(userId);
       allow create: if isOwner(userId)
         && (!('referredBy' in request.resource.data)
           || (request.resource.data.referredBy is string
+              && request.resource.data.referredBy.size() > 0
               && request.resource.data.referredBy != userId));
       allow update: if isOwner(userId)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['referredBy']);
 
       match /connections/{provider} {
-        allow read, write: if isOwner(userId);
+        allow read: if isOwner(userId);
+        // Status / metadata only — no accessToken / refreshToken from browsers.
+        allow create, update: if isOwner(userId)
+          && connectionClientSafeKeys()
+          && request.resource.data.provider == provider
+          && request.resource.data.status in ['active', 'expired', 'revoked', 'error', 'pending']
+          && !('accessToken' in request.resource.data)
+          && !('refreshToken' in request.resource.data);
+        allow delete: if isOwner(userId);
       }
     }
 
@@ -26,8 +43,15 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
-        && automationId == request.auth.uid + '_' + request.resource.data.productId;
-      allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+        && request.resource.data.productId is string
+        && automationId == request.auth.uid + '_' + request.resource.data.productId
+        && request.resource.data.status in ['draft', 'active', 'paused', 'error', 'deactivated'];
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.productId == resource.data.productId
+        && request.resource.data.status in ['draft', 'active', 'paused', 'error', 'deactivated'];
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
     match /catalog/{productId} {
@@ -36,7 +60,6 @@ service cloud.firestore {
     }
 
     // Doc id = new user's uid.
-    // Prefer { referrerUid } only; optional email/displayName/createdAt allowed.
     match /referralSignups/{buyerUid} {
       allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
       allow create: if isOwner(buyerUid)
@@ -49,8 +72,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // One doc per buyer+product (id = buyerUid_productId).
-    // Buyer may create on first catalog activation until billing webhooks exist.
+    // One doc per buyer+product. Cap amounts so clients cannot invent huge commissions.
     match /referralPurchases/{purchaseId} {
       allow read: if signedIn() && resource.data.referrerUid == request.auth.uid;
       allow create: if signedIn()
@@ -59,18 +81,31 @@ service cloud.firestore {
         && request.resource.data.referrerUid != request.auth.uid
         && request.resource.data.paidCents is int
         && request.resource.data.paidCents > 0
+        && request.resource.data.paidCents <= 1000000
         && request.resource.data.commissionCents is int
+        && request.resource.data.commissionCents >= 0
+        && request.resource.data.commissionCents <= request.resource.data.paidCents
         && request.resource.data.automation is string
         && request.resource.data.productId is string
+        && request.resource.data.status == 'confirmed'
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.referredBy
              == request.resource.data.referrerUid
-        && purchaseId == request.auth.uid + '_' + request.resource.data.productId;
+        && purchaseId == request.auth.uid + '_' + request.resource.data.productId
+        && request.resource.data.keys().hasOnly([
+             'referrerUid', 'buyerUid', 'buyerEmail', 'automation', 'productId',
+             'paidCents', 'commissionCents', 'status', 'currency', 'createdAt', 'createdAtServer'
+           ]);
       allow update, delete: if false;
     }
 
     match /executionLogs/{logId} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
       allow write: if false;
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
