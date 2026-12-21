@@ -1,7 +1,6 @@
 import { NavLink, Link } from "react-router-dom"
 import { LayoutGrid, Bot, Store, BarChart3, Settings, UsersRound, Users, CreditCard, HelpCircle, Sparkles, X, PanelLeftClose, PanelLeftOpen, Bell } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Progress } from "@/components/ui/progress"
 import { Button } from "@/components/ui/button"
 import { UserMenu } from "@/components/dashboard/user-menu"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -9,9 +8,9 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 const mainNav = [
   { to: "/dashboard", label: "Overview", icon: LayoutGrid, end: true },
   { to: "/dashboard/notifications", label: "Notifications", icon: Bell },
-  { to: "/dashboard/automations", label: "My Automations", icon: Bot, badge: "3" },
+  { to: "/dashboard/automations", label: "My Automations", icon: Bot },
   { to: "/dashboard/marketplace", label: "Marketplace", icon: Store },
-  { to: "/dashboard/results", label: "Results", icon: BarChart3, badge: "342" },
+  { to: "/dashboard/results", label: "Results", icon: BarChart3 },
   { to: "/dashboard/referrals", label: "Referrals", icon: UsersRound },
   { to: "/dashboard/settings", label: "Settings", icon: Settings },
 ]
@@ -92,17 +91,30 @@ export function AppSidebar({
       </ScrollArea>
       <div className={cn("border-t border-white/5 p-3", collapsed ? "flex flex-col items-center gap-2" : "space-y-3")}>
         {collapsed ? (
-          <Button variant="ghost" size="icon" title="Automation credits" aria-label="Automation credits" className="text-violet-300 hover:bg-white/10 hover:text-violet-200">
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Marketplace"
+            aria-label="Open marketplace"
+            className="text-violet-300 hover:bg-white/10 hover:text-violet-200"
+            render={<Link to="/dashboard/marketplace" />}
+          >
             <Sparkles className="size-4" />
           </Button>
         ) : (
-        <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-[#1a1535] to-[#120f28] p-3">
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium text-white/80"><Sparkles className="size-3.5 text-violet-400" /> Automation Credits</div>
-          <p className="text-xs text-white/55">7,420 of 10,000 used</p>
-          <Progress value={74} className="mt-2 h-1.5 bg-white/10" />
-          <p className="mt-1.5 text-[11px] text-white/45">2,580 credits remaining · 74%</p>
-          <Button size="sm" className="mt-3 w-full rounded-full bg-gradient-to-r from-[#7047ff] to-[#5424f5] text-xs">Upgrade to Pro</Button>
-        </div>
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-[#1a1535] to-[#120f28] p-3">
+            <div className="mb-2 flex items-center gap-2 text-xs font-medium text-white/80">
+              <Sparkles className="size-3.5 text-violet-400" /> Live catalog
+            </div>
+            <p className="text-xs text-white/55">AI Customer Support is available now.</p>
+            <Button
+              size="sm"
+              render={<Link to="/dashboard/marketplace" />}
+              className="mt-3 w-full rounded-full bg-gradient-to-r from-[#7047ff] to-[#5424f5] text-xs"
+            >
+              Open marketplace
+            </Button>
+          </div>
         )}
         <UserMenu variant={collapsed ? "collapsed" : "sidebar"} onNavigate={onNavigate} />
       </div>
