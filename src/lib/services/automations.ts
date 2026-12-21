@@ -13,6 +13,7 @@ import { db } from "@/lib/firebase"
 import { getProduct } from "@/data/catalog"
 import { getConnectionStatusMap } from "@/lib/services/connections"
 import { recordReferralPurchaseOnActivation } from "@/lib/services/referrals"
+import { triggerN8nWebhook } from "@/lib/n8n"
 import type {
   AutomationStatus,
   CatalogProduct,
@@ -80,6 +81,7 @@ export type ActivateResult =
  * 1. Resolve catalog product (shared workflowId)
  * 2. Ensure required OAuth connections exist
  * 3. Create / update userAutomations record with config
+ * 4. POST to product.webhookUrl when live
  */
 export async function activateAutomation(
   userId: string,
@@ -121,10 +123,21 @@ export async function activateAutomation(
     updatedAtServer: serverTimestamp(),
   }
 
-  // Credit referrer only on first activation of this product (not pause → resume).
   const isFirstActivationOfProduct = !existing
 
   await setDoc(automationRef(userId, productId), { ...payload, automationId: id }, { merge: true })
+
+  if (product.webhookUrl) {
+    await triggerN8nWebhook(product.webhookUrl, {
+      event: "automation.activate",
+      productId: product.productId,
+      workflowId: product.workflowId,
+      userId,
+      config,
+      source: "ivora-webapp",
+      timestamp: new Date().toISOString(),
+    })
+  }
 
   if (isFirstActivationOfProduct) {
     try {
@@ -151,6 +164,18 @@ export async function updateAutomationConfig(
     updatedAt: Date.now(),
     updatedAtServer: serverTimestamp(),
   })
+  const product = getProduct(productId)
+  if (product?.webhookUrl) {
+    await triggerN8nWebhook(product.webhookUrl, {
+      event: "automation.config_update",
+      productId,
+      workflowId: product.workflowId,
+      userId,
+      config,
+      source: "ivora-webapp",
+      timestamp: new Date().toISOString(),
+    })
+  }
   return getUserAutomation(userId, productId)
 }
 
